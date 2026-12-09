@@ -36,12 +36,11 @@ MARK POLYS
 ===================================================================
 */
 
-#undef MAX_MARK_POLYS
-#define MAX_MARK_POLYS 32768
 
 markPoly_t	cg_activeMarkPolys;			// double linked list
 markPoly_t	*cg_freeMarkPolys;			// single linked list
 markPoly_t	cg_markPolys[MAX_MARK_POLYS];
+
 
 
 /*
