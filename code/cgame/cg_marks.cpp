@@ -36,10 +36,13 @@ MARK POLYS
 ===================================================================
 */
 
+#undef MAX_MARK_POLYS
+#define MAX_MARK_POLYS 32768
 
 markPoly_t	cg_activeMarkPolys;			// double linked list
 markPoly_t	*cg_freeMarkPolys;			// single linked list
 markPoly_t	cg_markPolys[MAX_MARK_POLYS];
+
 
 /*
 ===================
@@ -227,14 +230,9 @@ void CG_ImpactMark( qhandle_t markShader, const vec3_t origin, const vec3_t dir,
 CG_AddMarks
 ===============
 */
-#define	MARK_TOTAL_TIME		10000
-#define	MARK_FADE_TIME		1000
-
 void CG_AddMarks( void ) {
 	int			j;
 	markPoly_t	*mp, *next;
-	int			t;
-	int			fade;
 
 	if ( !cg_addMarks.integer ) {
 		return;
@@ -246,40 +244,12 @@ void CG_AddMarks( void ) {
 		// still have it
 		next = mp->nextMark;
 
-		// see if it is time to completely remove it
-		if ( cg.time > mp->time + MARK_TOTAL_TIME ) {
-			CG_FreeMarkPoly( mp );
-			continue;
+		for ( j = 0 ; j < mp->poly.numVerts ; j++ ) {
+			mp->verts[j].modulate[0] = mp->color[0];
+			mp->verts[j].modulate[1] = mp->color[1];
+			mp->verts[j].modulate[2] = mp->color[2];
+			mp->verts[j].modulate[3] = mp->color[3];
 		}
-
-		// fade all marks out with time
-		t = mp->time + MARK_TOTAL_TIME - cg.time;
-		if ( t < MARK_FADE_TIME ) {
-			fade = 255 * t / MARK_FADE_TIME;
-			if ( mp->alphaFade ) {
-				for ( j = 0 ; j < mp->poly.numVerts ; j++ ) {
-					mp->verts[j].modulate[3] = fade;
-				}
-			}
-			else
-			{
-				float f = (float)t / MARK_FADE_TIME;
-				for ( j = 0 ; j < mp->poly.numVerts ; j++ ) {
-					mp->verts[j].modulate[0] = mp->color[0] * f;
-					mp->verts[j].modulate[1] = mp->color[1] * f;
-					mp->verts[j].modulate[2] = mp->color[2] * f;
-				}
-			}
-		}
-		else
-		{
-			for ( j = 0 ; j < mp->poly.numVerts ; j++ ) {
-				mp->verts[j].modulate[0] = mp->color[0];
-				mp->verts[j].modulate[1] = mp->color[1];
-				mp->verts[j].modulate[2] = mp->color[2];
-			}
-		}
-
 
 		cgi_R_AddPolyToScene( mp->markShader, mp->poly.numVerts, mp->verts );
 	}
