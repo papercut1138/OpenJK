@@ -226,9 +226,9 @@ void CG_ImpactMark( qhandle_t markShader, const vec3_t origin, const vec3_t dir,
 
 
 /*
-===============
+===================
 CG_AddMarks
-===============
+===================
 */
 void CG_AddMarks( void ) {
 	int			j;
@@ -248,10 +248,9 @@ void CG_AddMarks( void ) {
 			mp->verts[j].modulate[0] = mp->color[0];
 			mp->verts[j].modulate[1] = mp->color[1];
 			mp->verts[j].modulate[2] = mp->color[2];
-			mp->verts[j].modulate[3] = mp->color[3];
+			mp->verts[j].modulate[3] = 255;
 		}
 
 		cgi_R_AddPolyToScene( mp->markShader, mp->poly.numVerts, mp->verts );
 	}
 }
-
