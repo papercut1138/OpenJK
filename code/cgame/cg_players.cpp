@@ -66,7 +66,7 @@ void CG_AddGhoul2Mark(int type, float size, vec3_t hitloc, vec3_t hitdirection,
 	goreSkin.goreScaleStartFraction = 1.0; // default start scale
 	goreSkin.frontFaces = true; // yes front
 	goreSkin.backFaces = false; // no back
-	goreSkin.lifeTime = lifeTime;
+	goreSkin.lifeTime = 0; // Permanent NPC/corpse marks (was lifeTime)
 	goreSkin.firstModel = firstModel;
 	/*
 	//NOTE: sorry, have to disable fade-out of marks, causes sorting issues
@@ -76,6 +76,7 @@ void CG_AddGhoul2Mark(int type, float size, vec3_t hitloc, vec3_t hitdirection,
 	}
 	goreSkin.fadeRGB = true; //fade on RGB and alpha instead of just alpha (not needed for all shaders, but whatever)
 	*/
+
 
 	goreSkin.currentTime = cg.time;
 	goreSkin.entNum      = entnum;
