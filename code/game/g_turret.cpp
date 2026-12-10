@@ -642,12 +642,19 @@ void turret_base_think( gentity_t *self )
 	}
 
 	turret_aim( self );
-}
-
 //-----------------------------------------------------------------------------
 void turret_base_use( gentity_t *self, gentity_t *other, gentity_t *activator )
 //-----------------------------------------------------------------------------
 {
+	// If an active enemy turret is switched, make it go rogue and shoot everyone instead of shutting off
+	if ( !(self->spawnflags & 1) && self->noDamageTeam == TEAM_ENEMY )
+	{
+		self->noDamageTeam = TEAM_FREE;
+		self->enemy = NULL;
+		self->s.frame = 0; // keep active glow
+		return;
+	}
+
 	// Toggle on and off
 	self->spawnflags = (self->spawnflags ^ 1);
 
@@ -660,6 +667,7 @@ void turret_base_use( gentity_t *self, gentity_t *other, gentity_t *activator )
 		self->s.frame = 0; // glow
 	}
 }
+
 
 
 
