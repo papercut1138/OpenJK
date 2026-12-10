@@ -649,9 +649,9 @@ void turret_base_use( gentity_t *self, gentity_t *other, gentity_t *activator )
 //-----------------------------------------------------------------------------
 {
 	// If an active enemy turret is switched, make it go rogue and shoot everyone instead of shutting off
-	if ( !(self->spawnflags & 1) && self->noDamageTeam == NPCTEAM_ENEMY )
+	if ( !(self->spawnflags & 1) && self->noDamageTeam == TEAM_ENEMY )
 	{
-		self->noDamageTeam = NPCTEAM_FREE;
+		self->noDamageTeam = TEAM_FREE;
 		self->enemy = NULL;
 		self->s.frame = 0; // keep active glow
 		return;
@@ -669,6 +669,7 @@ void turret_base_use( gentity_t *self, gentity_t *other, gentity_t *activator )
 		self->s.frame = 0; // glow
 	}
 }
+
 
 
 //special routine for tracking angles between client and server -rww
