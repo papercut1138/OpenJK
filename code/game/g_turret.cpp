@@ -1079,7 +1079,7 @@ void finish_spawning_turret( gentity_t *base )
 	{
 		RegisterItem( FindItemForWeapon( WP_TURRET ));
 
-		base->svFlags |= SVF_NO_TELEPORT|SVF_SELF_ANIMATING;
+		
 	}
 	else
 	{
