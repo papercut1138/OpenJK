@@ -690,20 +690,21 @@ static void CG_DoGlassQuad( vec3_t p[4], vec2_t uv[4], bool stick, int time, vec
 	// Set up our random rotate, we only do PITCH and YAW, not ROLL.  This is something like degrees per second
 	VectorSet( rotDelta, Q_flrand(-1.0f, 1.0f) * 40.0f, Q_flrand(-1.0f, 1.0f) * 40.0f, 0.0f );
 
-	CPoly *pol = FX_AddPoly(p, uv, 4,			// verts, ST, vertCount
+		CPoly *pol = FX_AddPoly(p, uv, 4,			// verts, ST, vertCount
 			vel, accel,				// motion
-			0.15f, 0.0f, 85.0f,		// alpha start, alpha end, alpha parm ( begin alpha fade when 85% of life is complete )
+			0.25f, 0.25f, 100.0f,	// alpha start, alpha end, alpha parm (never fade out)
 			rgb1, rgb1, 0.0f,		// rgb start, rgb end, rgb parm ( not used )
 			rotDelta, bounce, time,	// rotation amount, bounce, and time to delay motion for ( zero if no delay );
-			3500 + Q_flrand(0.0f, 1.0f) * 1000,	// life
+			999999999,				// permanent glass shards on the floor
 			cgi_R_RegisterShader( "gfx/misc/test_crackle" ),
-			FX_APPLY_PHYSICS | FX_ALPHA_NONLINEAR | FX_USE_ALPHA );
+			FX_APPLY_PHYSICS | FX_USE_ALPHA );
 
 	if ( Q_flrand(0.0f, 1.0f) > 0.95f && pol )
 	{
-		pol->AddFlags( FX_IMPACT_RUNS_FX | FX_KILL_ON_IMPACT );
+		pol->AddFlags( FX_IMPACT_RUNS_FX );
 		pol->SetImpactFxID( theFxScheduler.RegisterEffect( "misc/glass_impact" ));
 	}
+
 }
 
 static void CG_CalcBiLerp( vec3_t verts[4], vec3_t subVerts[4], vec2_t uv[4] )
@@ -740,7 +741,7 @@ static void CG_CalcBiLerp( vec3_t verts[4], vec3_t subVerts[4], vec2_t uv[4] )
 	VectorMA( temp,			uv[3][1],			subVerts[3], subVerts[3] );
 }
 // bilinear
-//f(p',q') = (1 - y) × {[(1 - x) × f(p,q)] + [x × f(p,q+1)]} + y × {[(1 - x) × f(p+1,q)] + [x × f(p+1,q+1)]}.
+//f(p',q') = (1 - y) Ã— {[(1 - x) Ã— f(p,q)] + [x Ã— f(p,q+1)]} + y Ã— {[(1 - x) Ã— f(p+1,q)] + [x Ã— f(p+1,q+1)]}.
 
 
 static void CG_CalcHeightWidth( vec3_t verts[4], float *height, float *width )
