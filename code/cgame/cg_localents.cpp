@@ -553,10 +553,11 @@ void CG_AddLocalEntities( void )
 		// still have it
 		next = le->prev;
 
-		if ( cg.time >= le->endTime ) {
+				if ( le->leType != LE_FRAGMENT && cg.time >= le->endTime ) {
 			CG_FreeLocalEntity( le );
 			continue;
 		}
+
 		switch ( le->leType ) {
 		default:
 			CG_Error( "Bad leType: %i", le->leType );
