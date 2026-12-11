@@ -489,7 +489,11 @@ static qboolean turret_find_enemies( gentity_t *self )
 			// A bot we don't want to shoot
 			continue;
 		}
-		
+		if ( !gi.inPVS( org2, target->currentOrigin ))
+		{
+			continue;
+		}
+
 		VectorCopy( target->client->renderInfo.eyePoint, org );
 
 		if ( self->spawnflags & 2 )
@@ -589,7 +593,8 @@ void turret_base_think( gentity_t *self )
 			if ( enemyDist < self->radius * self->radius )
 			{
 				// was in valid radius
-				
+				if ( gi.inPVS( self->currentOrigin, self->enemy->currentOrigin ) )
+				{
 					// Every now and again, check to see if we can even trace to the enemy
 					trace_t tr;
 
@@ -617,7 +622,7 @@ void turret_base_think( gentity_t *self )
 						turnOff = qfalse;	// Can see our enemy
 					}
 				}
-			
+			}
 		}
 
 		turret_head_think( self );
@@ -643,15 +648,6 @@ void turret_base_think( gentity_t *self )
 void turret_base_use( gentity_t *self, gentity_t *other, gentity_t *activator )
 //-----------------------------------------------------------------------------
 {
-	// If an active enemy turret is switched, make it go rogue and shoot everyone instead of shutting off
-	if ( !(self->spawnflags & 1) && self->noDamageTeam == TEAM_ENEMY )
-	{
-		self->noDamageTeam = TEAM_FREE;
-		self->enemy = NULL;
-		self->s.frame = 0; // keep active glow
-		return;
-	}
-
 	// Toggle on and off
 	self->spawnflags = (self->spawnflags ^ 1);
 
@@ -664,8 +660,6 @@ void turret_base_use( gentity_t *self, gentity_t *other, gentity_t *activator )
 		self->s.frame = 0; // glow
 	}
 }
-
-
 
 //special routine for tracking angles between client and server -rww
 void turret_SetBoneAngles(gentity_t *ent, const char *bone, const vec3_t angles)
@@ -1079,7 +1073,7 @@ void finish_spawning_turret( gentity_t *base )
 	{
 		RegisterItem( FindItemForWeapon( WP_TURRET ));
 
-		
+		base->svFlags |= SVF_NO_TELEPORT|SVF_SELF_ANIMATING;
 	}
 	else
 	{
