@@ -80,7 +80,7 @@ static inline void DestroyGoreTexCoordinates(int tag)
 }
 
 //TODO: This needs to be set via a scalability cvar with some reasonable minimum value if pgore is used at all
-#define MAX_GORE_RECORDS (500)
+#define MAX_GORE_RECORDS (131072)
 
 int AllocGoreRecord()
 {
