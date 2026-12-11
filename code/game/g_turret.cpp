@@ -589,8 +589,7 @@ void turret_base_think( gentity_t *self )
 			if ( enemyDist < self->radius * self->radius )
 			{
 				// was in valid radius
-				if ( gi.inPVS( self->currentOrigin, self->enemy->currentOrigin ) )
-				{
+				
 					// Every now and again, check to see if we can even trace to the enemy
 					trace_t tr;
 
@@ -618,7 +617,7 @@ void turret_base_think( gentity_t *self )
 						turnOff = qfalse;	// Can see our enemy
 					}
 				}
-			}
+			
 		}
 
 		turret_head_think( self );
