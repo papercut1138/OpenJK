@@ -1624,28 +1624,20 @@ void LimbThink( gentity_t *ent )
 		AddSightEvent( ent->enemy, ent->currentOrigin, 384, AEL_DISCOVERED );
 	}
 
-	if ( ent->s.pos.trType == TR_STATIONARY )
-	{//stopped
-		if ( level.time > ent->s.apos.trTime + ent->s.apos.trDuration )
+		if ( ent->s.pos.trType == TR_STATIONARY )
+	{//stopped - stay interactive for 10 seconds, then become a permanent static prop
+		if ( level.time > ent->s.apos.trTime + ent->s.apos.trDuration + 10000 )
 		{
-			if (ent->owner && ent->owner->m_pVehicle)
-			{
-				ent->nextthink = level.time + Q_irand( 10000, 15000 );
-			}
-			else
-			{
-				ent->nextthink = level.time + Q_irand( 5000, 15000 );
-			}
-
-			ent->e_ThinkFunc = thinkF_G_FreeEntity;
-			//FIXME: these keep drawing for a frame or so after being freed?!  See them lerp to origin of world...
+			ent->e_ThinkFunc = thinkF_NULL;
+			ent->nextthink = -1;
 		}
-		else
+		else if ( level.time <= ent->s.apos.trTime + ent->s.apos.trDuration )
 		{
 			EvaluateTrajectory( &ent->s.apos, level.time, ent->currentAngles );
 		}
 		return;
 	}
+
 
 	// get current position
 	EvaluateTrajectory( &ent->s.pos, level.time, origin );
