@@ -29,7 +29,7 @@ along with this program; if not, see <http://www.gnu.org/licenses/>.
 
 #include "cg_media.h"
 
-#define	MAX_LOCAL_ENTITIES	512
+#define	MAX_LOCAL_ENTITIES	16384
 localEntity_t	cg_localEntities[MAX_LOCAL_ENTITIES];
 localEntity_t	cg_activeLocalEntities;		// double linked list
 localEntity_t	*cg_freeLocalEntities;		// single linked list
@@ -199,19 +199,9 @@ void CG_AddFragment( localEntity_t *le )
 {
 	vec3_t	newOrigin;
 	trace_t	trace;
-	// used to sink into the ground, but it looks better to maybe just fade them out
-	int		t;
-
-	t = le->endTime - cg.time;
-
-	if ( t < FRAG_FADE_TIME )
-	{
-		le->refEntity.renderfx |= RF_ALPHA_FADE;
-		le->refEntity.shaderRGBA[0] = le->refEntity.shaderRGBA[1] = le->refEntity.shaderRGBA[2] = 255;
-		le->refEntity.shaderRGBA[3] = ((float)t / FRAG_FADE_TIME) * 255.0f;
-	}
 
 	if ( le->pos.trType == TR_STATIONARY )
+
 	{
 		if ( !(cgi_CM_PointContents( le->refEntity.origin, 0 ) & CONTENTS_SOLID ))
 		{
