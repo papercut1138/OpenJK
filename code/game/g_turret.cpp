@@ -489,11 +489,7 @@ static qboolean turret_find_enemies( gentity_t *self )
 			// A bot we don't want to shoot
 			continue;
 		}
-		if ( !gi.inPVS( org2, target->currentOrigin ))
-		{
-			continue;
-		}
-
+		
 		VectorCopy( target->client->renderInfo.eyePoint, org );
 
 		if ( self->spawnflags & 2 )
