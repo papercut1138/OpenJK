@@ -966,22 +966,13 @@ gentity_t *LaunchItem( gitem_t *item, const vec3_t origin, const vec3_t velocity
 	{
 		dropped->target = G_NewString( target );
 	}
-	else
+		else
 	{
-		// if not targeting something, auto-remove after 30 seconds
-		// only if it's NOT a security or goodie key
-		if (dropped->item->giTag != INV_SECURITY_KEY )
-		{
-			dropped->e_ThinkFunc = thinkF_G_FreeEntity;
-			dropped->nextthink = level.time + 30000;
-		}
-
-		if ( dropped->item->giType == IT_AMMO && dropped->item->giTag == AMMO_FORCE )
-		{
-			dropped->nextthink = -1;
-			dropped->e_ThinkFunc = thinkF_NULL;
-		}
+		// Keep all dropped weapons, sabers, and loot permanently on the floor
+		dropped->nextthink = -1;
+		dropped->e_ThinkFunc = thinkF_NULL;
 	}
+
 
 	dropped->e_TouchFunc = touchF_Touch_Item;
 
@@ -1244,11 +1235,12 @@ void FinishSpawningItem( gentity_t *ent ) {
 		ent->flags |= FL_NO_KNOCKBACK;
 	}
 
-	if ( (ent->flags&FL_DROPPED_ITEM) )
-	{//go away after 30 seconds
-		ent->e_ThinkFunc = thinkF_G_FreeEntity;
-		ent->nextthink = level.time + 30000;
+		if ( (ent->flags&FL_DROPPED_ITEM) )
+	{//stay permanently on the floor
+		ent->e_ThinkFunc = thinkF_NULL;
+		ent->nextthink = -1;
 	}
+
 
 	gi.linkentity (ent);
 }
