@@ -52,9 +52,10 @@ void WP_FireStunBaton( gentity_t *ent, qboolean alt_fire )
 
 	tr_ent = &g_entities[tr.entityNum];
 
-	if ( tr_ent && tr_ent->client )
+		if ( tr_ent && tr_ent->client )
 	{
 		G_PlayEffect( "stunBaton/flesh_impact", tr.endpos, tr.plane.normal );
+		G_PlayEffect( "blaster/flesh_impact", tr.endpos, tr.plane.normal );
 
 		if ( tr_ent->takedamage && tr_ent->health > 0 )
 		{
@@ -62,6 +63,7 @@ void WP_FireStunBaton( gentity_t *ent, qboolean alt_fire )
 			G_Damage( tr_ent, ent, ent, forwardVec, tr.endpos, weaponData[WP_STUN_BATON].damage, DAMAGE_NO_KNOCKBACK, MOD_MELEE );
 		}
 	}
+
 
 	else if ( tr_ent->svFlags & SVF_GLASS_BRUSH || ( tr_ent->svFlags & SVF_BBRUSH && tr_ent->material == 12 )) // material grate...we are breaking a grate!
 	{
