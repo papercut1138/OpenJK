@@ -434,12 +434,14 @@ void CG_RegisterWeapon( int weaponNum ) {
 		cgs.media.disruptorInsertTick	= cgi_R_RegisterShader( "gfx/2d/insertTick" );
 		break;
 
-	case WP_BOWCASTER:
+		case WP_BOWCASTER:
 		cgs.effects.bowcasterShotEffect		= theFxScheduler.RegisterEffect( "bowcaster/shot" );
 		cgs.effects.bowcasterBounceEffect	= theFxScheduler.RegisterEffect( "bowcaster/bounce_wall" );
 		cgs.effects.bowcasterImpactEffect	= theFxScheduler.RegisterEffect( "bowcaster/explosion" );
 		theFxScheduler.RegisterEffect( "bowcaster/deflect" );
+		theFxScheduler.RegisterEffect( "bowcaster/flesh_impact" );
 		break;
+
 
 	case WP_REPEATER:
 		theFxScheduler.RegisterEffect( "repeater/muzzle_smoke" );
