@@ -82,13 +82,12 @@ FX_BowcasterHitPlayer
 
 void FX_BowcasterHitPlayer( vec3_t origin, vec3_t normal, qboolean humanoid )
 {
+	theFxScheduler.PlayEffect( cgs.effects.bowcasterImpactEffect, origin, normal );
+
 	if ( humanoid )
 	{
 		theFxScheduler.PlayEffect( "bowcaster/flesh_impact", origin, normal );
 	}
-	else
-	{
-		theFxScheduler.PlayEffect( cgs.effects.bowcasterImpactEffect, origin, normal );
-	}
 }
+
 
