@@ -60,7 +60,7 @@ static void WP_BowcasterMainFire( gentity_t *ent )
 	}
 
 				int chargeLevel = ( level.time - ent->client->ps.weaponChargeTime ) / BOWCASTER_CHARGE_UNIT;
-	ent->client->ps.weaponChargeTime = 0;
+	
 
 	if ( chargeLevel < 1 )
 	{
