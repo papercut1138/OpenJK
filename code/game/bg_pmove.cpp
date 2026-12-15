@@ -13079,9 +13079,8 @@ static int PM_DoChargingAmmoUsage( int *amount )
 {
 	int count = 0;
 
-	if ( pm->ps->weapon == WP_BOWCASTER && !( pm->cmd.buttons & BUTTON_ALT_ATTACK ))
+		if ( pm->ps->weapon == WP_BOWCASTER && !( pm->cmd.buttons & BUTTON_ALT_ATTACK ))
 	{
-		// this code is duplicated ( I know, I know ) in G_weapon.cpp for the bowcaster alt-fire
 		count = ( level.time - pm->ps->weaponChargeTime ) / BOWCASTER_CHARGE_UNIT;
 
 		if ( count < 1 )
@@ -13093,36 +13092,10 @@ static int PM_DoChargingAmmoUsage( int *amount )
 			count = 5;
 		}
 
-		if ( !(count & 1 ))
-		{
-			// if we aren't odd, knock us down a level
-			count--;
-		}
-
-		// Only bother with these checks if we don't have infinite ammo
-		if ( pm->ps->ammo[ weaponData[pm->ps->weapon].ammoIndex ] != -1 )
-		{
-			int dif = pm->ps->ammo[weaponData[pm->ps->weapon].ammoIndex] - *amount * count;
-
-			// If we have enough ammo to do the full charged shot, we are ok
-			if ( dif < 0 )
-			{
-				// we are not ok, so hack our chargetime and ammo usage, note that DIF is going to be negative
-				count += floor(dif / (float)*amount);
-
-				if ( count < 1 )
-				{
-					count = 1;
-				}
-
-				// now get a real chargeTime so the duplicated code in g_weapon doesn't get freaked
-				pm->ps->weaponChargeTime = level.time - ( count * BOWCASTER_CHARGE_UNIT );
-			}
-		}
-
-		// now that count is cool, get the real ammo usage
-		*amount *= count;
+		// Single concentrated bolt always consumes 1 bolt of ammo regardless of charge level
+		*amount = 1;
 	}
+
 	else if(  ( pm->ps->weapon == WP_BRYAR_PISTOL && pm->cmd.buttons & BUTTON_ALT_ATTACK )
 			  || ( pm->ps->weapon == WP_BLASTER_PISTOL && pm->cmd.buttons & BUTTON_ALT_ATTACK ) )
 	{
