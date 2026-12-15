@@ -545,21 +545,31 @@ void G_MissileImpacted( gentity_t *ent, gentity_t *other, vec3_t impactPos, vec3
 					impactPos, damage,
 					ent->dflags, ent->methodOfDeath, hitLoc);
 
-			// Smooth charge-scaled launch force (no extra knockback on quick tap, heavy launch on full charge)
+						// Smooth charge-scaled launch force
 			if ( ent->methodOfDeath == MOD_BOWCASTER && ent->count >= 2 && other->client )
 			{
 				vec3_t launchDir;
 				VectorCopy( velocity, launchDir );
 				if ( VectorNormalize( launchDir ) > 0.0f )
 				{
-					launchDir[2] += 0.15f;
-					VectorNormalize( launchDir );
-					float extraKnockback = ( ent->count - 1 ) * 55.0f; // 55 at lvl 2 -> 220 at full lvl 5
+					// Keep lethal charged shots flat/horizontal so bodies slam straight into walls at chest height
+					if ( ent->count >= 3 && other->health <= 0 && other->s.number != 0 && G_StandardHumanoid( other ) )
+					{
+						launchDir[2] = 0.02f;
+						VectorNormalize( launchDir );
+						VectorClear( other->client->ps.velocity ); // Clear any upward spike from G_Damage
+					}
+					else
+					{
+						launchDir[2] += 0.15f;
+						VectorNormalize( launchDir );
+					}
+					float extraKnockback = ( ent->count - 1 ) * 55.0f;
 					G_ApplyKnockback( other, launchDir, extraKnockback );
 				}
 			}
 
-						// Charged Bowcaster Bolt (chargeLevel >= 3): Tag killed humanoids for mid-air wall pinning
+			// Charged Bowcaster Bolt (chargeLevel >= 3): Tag killed humanoids for mid-air wall pinning
 			if ( ent->methodOfDeath == MOD_BOWCASTER
 				&& ent->count >= 3
 				&& other->client
@@ -568,8 +578,9 @@ void G_MissileImpacted( gentity_t *ent, gentity_t *other, vec3_t impactPos, vec3
 				&& G_StandardHumanoid( other ) )
 			{
 				other->svFlags |= SVF_CUSTOM_GRAVITY;
-				other->client->ps.gravity = 800; // Normal flight gravity until colliding with a vertical wall
+				other->client->ps.gravity = 800;
 			}
+
 
 			if ( ent->s.weapon == WP_DEMP2 )
 
