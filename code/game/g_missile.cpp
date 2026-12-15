@@ -558,7 +558,7 @@ void G_MissileImpacted( gentity_t *ent, gentity_t *other, vec3_t impactPos, vec3
 					G_ApplyKnockback( other, launchDir, extraKnockback );
 				}
 			}
-			// Charged Bowcaster Bolt (chargeLevel >= 3): Pin killed humanoids to walls behind them
+						// Charged Bowcaster Bolt (chargeLevel >= 3): Pin killed humanoids to walls behind them
 			if ( ent->methodOfDeath == MOD_BOWCASTER
 				&& ent->count >= 3
 				&& other->client
@@ -575,10 +575,10 @@ void G_MissileImpacted( gentity_t *ent, gentity_t *other, vec3_t impactPos, vec3
 					VectorMA( other->currentOrigin, 160.0f, boltDir, traceEnd );
 					gi.trace( &wallTr, other->currentOrigin, other->mins, other->maxs, traceEnd, other->s.number, MASK_SOLID, (EG2_Collision)0, 0 );
 
-										if ( wallTr.fraction < 1.0f && !wallTr.startsolid && !(wallTr.surfaceFlags & SURF_SKY) )
+					if ( wallTr.fraction < 1.0f && !wallTr.startsolid && !(wallTr.surfaceFlags & SURF_SKY) )
 					{
 						// Snap and lock corpse flush against the wall
-												G_SetOrigin( other, wallTr.endpos );
+						G_SetOrigin( other, wallTr.endpos );
 						VectorCopy( wallTr.endpos, other->s.pos.trBase );
 						VectorClear( other->s.pos.trDelta );
 						VectorClear( other->client->ps.velocity );
@@ -587,7 +587,6 @@ void G_MissileImpacted( gentity_t *ent, gentity_t *other, vec3_t impactPos, vec3
 						other->client->ps.gravity = 0;
 						other->client->ps.groundEntityNum = wallTr.entityNum;
 						other->flags |= FL_NO_KNOCKBACK;
-
 
 						// Orient victim facing outward from the wall
 						vec3_t wallYaw;
@@ -606,6 +605,9 @@ void G_MissileImpacted( gentity_t *ent, gentity_t *other, vec3_t impactPos, vec3
 						// Blood splatter on the wall behind the pinned body
 						G_PlayEffect( G_EffectIndex( "blaster/flesh_impact" ), wallTr.endpos, wallTr.plane.normal );
 					}
+				}
+			}
+
 
 
 						// Leave the default glowing Bowcaster bolt embedded through the body into the wall
