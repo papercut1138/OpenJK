@@ -6970,9 +6970,13 @@ void G_RadiusDamage ( const vec3_t origin, gentity_t *attacker, float damage, fl
 
 						G_Damage (ent, NULL, attacker, dir, origin, (int)points, dFlags, mod);
 
-			if ( (mod == MOD_THERMAL || mod == MOD_THERMAL_ALT)
+						if ( (mod == MOD_THERMAL || mod == MOD_THERMAL_ALT
+				|| mod == MOD_LASERTRIP || mod == MOD_LASERTRIP_ALT
+				|| mod == MOD_DETPACK
+				|| mod == MOD_ROCKET || mod == MOD_ROCKET_ALT)
 				&& ent->client
 				&& G_StandardHumanoid( ent ) )
+
 			{
 				vec3_t hitPoint, splashDir;
 				VectorCopy( ent->currentOrigin, hitPoint );
