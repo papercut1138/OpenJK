@@ -5401,7 +5401,7 @@ extern cvar_t	*g_skippingcin;
 		pm.cmd.weapon = ent->client->ps.weapon;
 	}
 
-				VectorCopy( client->ps.origin, oldOrigin );
+					VectorCopy( client->ps.origin, oldOrigin );
 
 	// Keep Bowcaster wall-pinned corpses frozen on the wall
 	if ( ent->health <= 0 && (ent->svFlags & SVF_CUSTOM_GRAVITY) && client->ps.gravity == 0 )
@@ -5414,7 +5414,7 @@ extern cvar_t	*g_skippingcin;
 	{
 		qboolean pinnedThisFrame = qfalse;
 
-		// Check BEFORE Pmove so PM_StepSlideMove never launches high-speed corpses straight up the wall!
+		// Check BEFORE Pmove using velocity-scaled lookahead so fast corpses never hit PM_StepSlideMove
 		if ( ent->health <= 0 && (ent->svFlags & SVF_CUSTOM_GRAVITY) && client->ps.gravity > 0 )
 		{
 			vec3_t moveDir, checkEnd;
@@ -5423,14 +5423,16 @@ extern cvar_t	*g_skippingcin;
 			moveDir[2] = 0.0f;
 			float horizSpeed = VectorNormalize( moveDir );
 
-			if ( horizSpeed > 150.0f )
+			if ( horizSpeed > 120.0f )
 			{
-				VectorMA( client->ps.origin, 28.0f, moveDir, checkEnd );
+				float lookAhead = ( horizSpeed * 0.06f ) + 16.0f;
+				VectorMA( client->ps.origin, lookAhead, moveDir, checkEnd );
 				gi.trace( &wallTr, client->ps.origin, ent->mins, ent->maxs, checkEnd, ent->s.number, MASK_SOLID, (EG2_Collision)0, 0 );
 
 				// Pin ONLY on vertical walls (ignore floors/ceilings)
 				if ( wallTr.fraction < 1.0f && !wallTr.startsolid && !(wallTr.surfaceFlags & SURF_SKY) && fabs( wallTr.plane.normal[2] ) < 0.4f )
 				{
+					VectorCopy( wallTr.endpos, client->ps.origin );
 					G_SetOrigin( ent, wallTr.endpos );
 					VectorCopy( wallTr.endpos, ent->s.pos.trBase );
 					VectorClear( ent->s.pos.trDelta );
@@ -5466,6 +5468,7 @@ extern cvar_t	*g_skippingcin;
 		}
 	}
 	pm.gent = 0;
+
 
 
 
