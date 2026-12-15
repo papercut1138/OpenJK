@@ -6692,6 +6692,19 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, const
 				targ->locationDamage[hitLoc] += take;
 			}
 		}
+	if ( mod == MOD_FALLING && take > 0 && targ->client && G_StandardHumanoid( targ ) )
+	{
+		vec3_t downDir = { 0.0f, 0.0f, -1.0f };
+		vec3_t floorPoint;
+		VectorCopy( targ->currentOrigin, floorPoint );
+		floorPoint[2] += targ->mins[2] + 2.0f;
+
+		G_PlayEffect( G_EffectIndex( "blaster/flesh_impact" ), floorPoint, downDir );
+		if ( take >= 25 )
+		{
+			G_PlayEffect( G_EffectIndex( "blaster/flesh_impact" ), floorPoint, downDir );
+		}
+	}
 
 
 		if ( targ->health > 0 && targ->NPC && targ->NPC->surrenderTime > level.time )
@@ -6968,17 +6981,12 @@ void G_RadiusDamage ( const vec3_t origin, gentity_t *attacker, float damage, fl
 				ent->splashRadius = radius;// * ( 1.0 - dist / radius );
 			}
 
-						G_Damage (ent, NULL, attacker, dir, origin, (int)points, dFlags, mod);
+									G_Damage (ent, NULL, attacker, dir, origin, (int)points, dFlags, mod);
 
-									if ( (mod == MOD_THERMAL || mod == MOD_THERMAL_ALT
-				|| mod == MOD_LASERTRIP || mod == MOD_LASERTRIP_ALT
-				|| mod == MOD_DETPACK
-				|| mod == MOD_ROCKET || mod == MOD_ROCKET_ALT
-				|| mod == MOD_EXPLOSIVE || mod == MOD_EXPLOSIVE_SPLASH)
+			if ( mod != MOD_CONC && mod != MOD_CONC_ALT
+				&& mod != MOD_GAS && mod != MOD_DEMP2_ALT
 				&& ent->client
 				&& G_StandardHumanoid( ent ) )
-
-
 			{
 				vec3_t hitPoint, splashDir;
 				VectorCopy( ent->currentOrigin, hitPoint );
@@ -7001,4 +7009,5 @@ void G_RadiusDamage ( const vec3_t origin, gentity_t *attacker, float damage, fl
 		}
 	}
 }
+
 
