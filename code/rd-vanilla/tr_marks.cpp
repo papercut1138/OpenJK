@@ -162,11 +162,12 @@ void R_BoxSurfaces_r(mnode_t *node, vec3_t mins, vec3_t maxs, surfaceType_t **li
 		//
 		surf = *mark;
 
-		// check if the surface has NOIMPACT or NOMARKS set
-		if ( ( surf->shader->surfaceFlags & ( SURF_NOIMPACT | SURF_NOMARKS ) )
+				// Allow SURF_NOMARKS props/crates; only skip true NOIMPACT (sky/nodraw) and fog
+		if ( ( surf->shader->surfaceFlags & SURF_NOIMPACT )
 			|| ( surf->shader->contentFlags & CONTENTS_FOG ) ) {
 			surf->viewCount = tr.viewCount;
 		}
+
 		// extra check for surfaces to avoid list overflows
 		else if (*(surf->data) == SF_FACE) {
 			// the face plane should go through the box
@@ -312,6 +313,42 @@ int R_MarkFragments( int numPoints, const vec3_t *points, const vec3_t projectio
 
 	numsurfaces = 0;
 	R_BoxSurfaces_r(tr.world->nodes, mins, maxs, surfaces, 64, &numsurfaces, projectionDir);
+		// Also include stationary brush model props (func_static, func_breakable, machinery, closed doors)
+	for ( int entIdx = 0; entIdx < tr.refdef.num_entities && numsurfaces < 64; entIdx++ )
+	{
+		trRefEntity_t *rent = &tr.refdef.entities[entIdx];
+		if ( rent->e.reType != RT_MODEL || !rent->e.hModel )
+			continue;
+
+		model_t *bMod = R_GetModelByHandle( rent->e.hModel );
+		if ( !bMod || bMod->type != MOD_BRUSH || !bMod->bmodel )
+			continue;
+
+		// Only project onto unrotated brush models at world origin (standard func_static / func_breakable props)
+		if ( VectorLengthSquared( rent->e.origin ) > 0.01f )
+			continue;
+
+		vec3_t bMins, bMaxs;
+		VectorAdd( bMod->bmodel->bounds[0], rent->e.origin, bMins );
+		VectorAdd( bMod->bmodel->bounds[1], rent->e.origin, bMaxs );
+		if ( !BoundsIntersect( mins, maxs, bMins, bMaxs ) )
+			continue;
+
+		for ( int sIdx = 0; sIdx < bMod->bmodel->numSurfaces && numsurfaces < 64; sIdx++ )
+		{
+			msurface_t *surf = bMod->bmodel->firstSurface + sIdx;
+			if ( ( surf->shader->surfaceFlags & SURF_NOIMPACT )
+				|| ( surf->shader->contentFlags & CONTENTS_FOG ) )
+				continue;
+
+			if ( surf->viewCount != tr.viewCount )
+			{
+				surf->viewCount = tr.viewCount;
+				surfaces[numsurfaces++] = (surfaceType_t *)surf->data;
+			}
+		}
+	}
+
 	//assert(numsurfaces <= 64);
 	//assert(numsurfaces != 64);
 
