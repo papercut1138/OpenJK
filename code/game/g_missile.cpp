@@ -41,6 +41,8 @@ extern qboolean PM_SaberInAttack( int move );
 extern qboolean PM_SaberInTransitionAny( int move );
 extern qboolean PM_SaberInSpecialAttack( int anim );
 extern void G_ApplyKnockback( gentity_t *targ, vec3_t newDir, float knockback );
+extern qboolean G_StandardHumanoid( gentity_t *self );
+
 
 
 //-------------------------------------------------------------------------
@@ -556,7 +558,71 @@ void G_MissileImpacted( gentity_t *ent, gentity_t *other, vec3_t impactPos, vec3
 					G_ApplyKnockback( other, launchDir, extraKnockback );
 				}
 			}
+			// Charged Bowcaster Bolt (chargeLevel >= 3): Pin killed humanoids to walls behind them
+			if ( ent->methodOfDeath == MOD_BOWCASTER
+				&& ent->count >= 3
+				&& other->client
+				&& other->health <= 0
+				&& other->s.number != 0
+				&& G_StandardHumanoid( other ) )
+			{
+				vec3_t boltDir, traceEnd;
+				trace_t wallTr;
 
+				VectorCopy( velocity, boltDir );
+				if ( VectorNormalize( boltDir ) > 0.0f )
+				{
+					VectorMA( other->currentOrigin, 160.0f, boltDir, traceEnd );
+					gi.trace( &wallTr, other->currentOrigin, other->mins, other->maxs, traceEnd, other->s.number, MASK_SOLID, (EG2_Collision)0, 0 );
+
+					if ( wallTr.fraction < 1.0f && !wallTr.startsolid && !(wallTr.surfaceFlags & SURF_SKY) )
+					{
+						// Snap and lock corpse flush against the wall
+						G_SetOrigin( other, wallTr.endpos );
+						VectorCopy( wallTr.endpos, other->s.pos.trBase );
+						VectorClear( other->s.pos.trDelta );
+						VectorClear( other->client->ps.velocity );
+						other->s.pos.trType = TR_STATIONARY;
+						other->client->ps.pm_flags |= PMF_STUCK_TO_WALL;
+						other->client->ps.groundEntityNum = wallTr.entityNum;
+
+						// Orient victim facing outward from the wall
+						vec3_t wallYaw;
+						vectoangles( wallTr.plane.normal, wallYaw );
+						other->currentAngles[YAW] = wallYaw[YAW];
+						other->client->ps.viewangles[YAW] = wallYaw[YAW];
+						other->client->ps.legsYaw = wallYaw[YAW];
+						other->client->ps.torsoYaw = wallYaw[YAW];
+
+						// Freeze corpse in a pinned pose on the wall
+						other->client->ps.legsAnim = BOTH_DEATH1;
+						other->client->ps.torsoAnim = BOTH_DEATH1;
+						other->client->ps.legsAnimTimer = 999999;
+						other->client->ps.torsoAnimTimer = 999999;
+						gi.linkentity( other );
+
+						// Blood splatter on the wall behind the pinned body
+						G_PlayEffect( G_EffectIndex( "blaster/flesh_impact" ), wallTr.endpos, wallTr.plane.normal );
+
+						// Leave the default glowing Bowcaster bolt embedded through the body into the wall
+						gentity_t *pinBolt = G_Spawn();
+						if ( pinBolt )
+						{
+							pinBolt->classname = "bowcaster_pin_bolt";
+							pinBolt->s.eType = ET_MISSILE;
+							pinBolt->s.weapon = WP_BOWCASTER;
+							pinBolt->s.pos.trType = TR_STATIONARY;
+							VectorMA( wallTr.endpos, -6.0f, boltDir, pinBolt->currentOrigin );
+							VectorCopy( pinBolt->currentOrigin, pinBolt->s.pos.trBase );
+							VectorScale( boltDir, 10.0f, pinBolt->s.pos.trDelta );
+							pinBolt->e_ThinkFunc = thinkF_G_FreeEntity;
+							pinBolt->nextthink = level.time + 30000;
+							gi.linkentity( pinBolt );
+						}
+					}
+				}
+			}
+	
 
 
 			if ( ent->s.weapon == WP_DEMP2 )
