@@ -3338,22 +3338,30 @@ PM_DeadMove
 static void PM_DeadMove( void ) {
 	float	forward;
 
-	// If this is a vehicle, tell him he's dead, but give him a little while to do his things.
-/*	if ( pm->gent && pm->gent->client && pm->gent->client->NPC_class == CLASS_VEHICLE && pm->gent->NPC && pm->gent->health != -99999 )
-	{
-		pm->gent->health = 1;
-		((CVehicleNPC *)pm->gent->NPC)->StartDeathDelay( 0 );
-	}
-	else
-	{
-		pm->gent->health = 0;
-	}*/
-
 	if ( !pml.walking ) {
 		return;
 	}
 
-	// extra friction
+	// Extra friction + smooth settling when stacked on another corpse
+	gentity_t *groundEnt = ( pm->ps->groundEntityNum < ENTITYNUM_WORLD ) ? &g_entities[pm->ps->groundEntityNum] : NULL;
+	if ( groundEnt && (groundEnt->contents & CONTENTS_CORPSE) )
+	{
+		// Slightly lower friction on top of another body so stacked corpses slump off steep edges naturally,
+		// while snapping tiny micro-velocities to zero so stacked piles don't jitter
+		forward = VectorLength( pm->ps->velocity );
+		forward -= 14.0f;
+		if ( forward <= 12.0f )
+		{
+			VectorClear( pm->ps->velocity );
+			pm->ps->velocity[2] = 0.0f;
+		}
+		else
+		{
+			VectorNormalize( pm->ps->velocity );
+			VectorScale( pm->ps->velocity, forward, pm->ps->velocity );
+		}
+		return;
+	}
 
 	forward = VectorLength (pm->ps->velocity);
 	forward -= 20;
@@ -3364,6 +3372,7 @@ static void PM_DeadMove( void ) {
 		VectorScale (pm->ps->velocity, forward, pm->ps->velocity);
 	}
 }
+
 
 
 /*
