@@ -575,7 +575,7 @@ void G_MissileImpacted( gentity_t *ent, gentity_t *other, vec3_t impactPos, vec3
 					VectorMA( other->currentOrigin, 160.0f, boltDir, traceEnd );
 					gi.trace( &wallTr, other->currentOrigin, other->mins, other->maxs, traceEnd, other->s.number, MASK_SOLID, (EG2_Collision)0, 0 );
 
-					if ( wallTr.fraction < 1.0f && !wallTr.startsolid && !(wallTr.surfaceFlags & SURF_SKY) )
+										if ( wallTr.fraction < 1.0f && !wallTr.startsolid && !(wallTr.surfaceFlags & SURF_SKY) )
 					{
 						// Snap and lock corpse flush against the wall
 						G_SetOrigin( other, wallTr.endpos );
@@ -583,17 +583,16 @@ void G_MissileImpacted( gentity_t *ent, gentity_t *other, vec3_t impactPos, vec3
 						VectorClear( other->s.pos.trDelta );
 						VectorClear( other->client->ps.velocity );
 						other->s.pos.trType = TR_STATIONARY;
-						other->client->ps.pm_flags |= PMF_STUCK_TO_WALL;
+						other->client->ps.gravity = 0;
 						other->client->ps.groundEntityNum = wallTr.entityNum;
+						other->flags |= FL_NO_KNOCKBACK;
 
-												// Orient victim facing outward from the wall
+						// Orient victim facing outward from the wall
 						vec3_t wallYaw;
 						vectoangles( wallTr.plane.normal, wallYaw );
 						other->currentAngles[YAW] = wallYaw[YAW];
 						other->client->ps.viewangles[YAW] = wallYaw[YAW];
 						other->client->ps.legsYaw = wallYaw[YAW];
-
-
 
 						// Freeze corpse in a pinned pose on the wall
 						other->client->ps.legsAnim = BOTH_DEATH1;
@@ -604,6 +603,8 @@ void G_MissileImpacted( gentity_t *ent, gentity_t *other, vec3_t impactPos, vec3
 
 						// Blood splatter on the wall behind the pinned body
 						G_PlayEffect( G_EffectIndex( "blaster/flesh_impact" ), wallTr.endpos, wallTr.plane.normal );
+					}
+
 
 						// Leave the default glowing Bowcaster bolt embedded through the body into the wall
 						gentity_t *pinBolt = G_Spawn();
