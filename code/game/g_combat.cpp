@@ -4116,12 +4116,19 @@ extern void RunEmplacedWeapon( gentity_t *ent, usercmd_t **ucmd );
 		self->maxs[2] = -8;
 	}
 	*/
-	if ( !self->s.number )
+		if ( !self->s.number )
 	{//player
 		self->contents = CONTENTS_CORPSE;
 		self->maxs[2] = -8;
 	}
+	else if ( self->client && G_StandardHumanoid( self ) && meansOfDeath != MOD_SNIPER )
+	{// Allow dead humanoids to collide with and stack on top of other corpses without blocking living players/AI
+		self->contents = CONTENTS_CORPSE;
+		self->maxs[2] = -12;
+		self->clipmask |= CONTENTS_CORPSE;
+	}
 	self->clipmask&=~(CONTENTS_MONSTERCLIP|CONTENTS_BOTCLIP);//so dead NPC can fly off ledges
+
 
 	//FACING==========================================================
 	if ( attacker && self->s.number == 0 )
