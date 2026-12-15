@@ -59,7 +59,8 @@ static void WP_BowcasterMainFire( gentity_t *ent )
 		}
 	}
 
-			int chargeLevel = ( level.time - ent->client->ps.weaponChargeTime ) / BOWCASTER_CHARGE_UNIT;
+				int chargeLevel = ( level.time - ent->client->ps.weaponChargeTime ) / BOWCASTER_CHARGE_UNIT;
+	ent->client->ps.weaponChargeTime = 0;
 
 	if ( chargeLevel < 1 )
 	{
@@ -105,12 +106,11 @@ static void WP_BowcasterMainFire( gentity_t *ent )
 		missile->s.weapon = WP_BOWCASTER;
 		missile->count = chargeLevel; // Store charge level (1..5) for knockback & wall-pinning
 
-
 		VectorSet( missile->maxs, BOWCASTER_SIZE, BOWCASTER_SIZE, BOWCASTER_SIZE );
 		VectorScale( missile->maxs, -1, missile->mins );
 
 		missile->damage = damage;
-		missile->dflags = DAMAGE_DEATH_KNOCKBACK | DAMAGE_EXTRA_KNOCKBACK;
+		missile->dflags = DAMAGE_DEATH_KNOCKBACK;
 		missile->methodOfDeath = MOD_BOWCASTER;
 		missile->clipmask = MASK_SHOT | CONTENTS_LIGHTSABER;
 		missile->splashDamage = weaponData[WP_BOWCASTER].splashDamage;
@@ -121,6 +121,7 @@ static void WP_BowcasterMainFire( gentity_t *ent )
 		ent->client->sess.missionStats.shotsFired++;
 	}
 }
+
 
 
 //---------------------------------------------------------
