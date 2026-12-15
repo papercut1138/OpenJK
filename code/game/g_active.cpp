@@ -5401,9 +5401,9 @@ extern cvar_t	*g_skippingcin;
 		pm.cmd.weapon = ent->client->ps.weapon;
 	}
 
-		VectorCopy( client->ps.origin, oldOrigin );
+			VectorCopy( client->ps.origin, oldOrigin );
 
-	// Keep Bowcaster wall-pinned corpses frozen on the wall instead of dropping via Pmove gravity
+	// Keep Bowcaster wall-pinned corpses frozen on the wall
 	if ( ent->health <= 0 && (ent->svFlags & SVF_CUSTOM_GRAVITY) && client->ps.gravity == 0 )
 	{
 		VectorClear( client->ps.velocity );
@@ -5414,8 +5414,52 @@ extern cvar_t	*g_skippingcin;
 	{
 		// perform a pmove
 		Pmove( &pm );
+
+		// If launched by a charged Bowcaster bolt, check if mid-air flight just collided with a vertical wall
+		if ( ent->health <= 0 && (ent->svFlags & SVF_CUSTOM_GRAVITY) && client->ps.gravity > 0 )
+		{
+			vec3_t moveDir, checkEnd;
+			trace_t wallTr;
+			VectorCopy( client->ps.velocity, moveDir );
+			moveDir[2] = 0.0f;
+
+			if ( VectorNormalize( moveDir ) > 0.0f )
+			{
+				VectorMA( client->ps.origin, 24.0f, moveDir, checkEnd );
+				gi.trace( &wallTr, client->ps.origin, ent->mins, ent->maxs, checkEnd, ent->s.number, MASK_SOLID, (EG2_Collision)0, 0 );
+
+				// Pin ONLY on vertical walls (ignore floors/ceilings)
+				if ( wallTr.fraction < 1.0f && !wallTr.startsolid && !(wallTr.surfaceFlags & SURF_SKY) && fabs( wallTr.plane.normal[2] ) < 0.4f )
+				{
+					G_SetOrigin( ent, wallTr.endpos );
+					VectorCopy( wallTr.endpos, ent->s.pos.trBase );
+					VectorClear( ent->s.pos.trDelta );
+					VectorClear( client->ps.velocity );
+					ent->s.pos.trType = TR_STATIONARY;
+					client->ps.gravity = 0;
+					client->ps.groundEntityNum = wallTr.entityNum;
+					ent->flags |= FL_NO_KNOCKBACK;
+
+					// Face outward from the wall in an upright slumped torso-hit pose
+					vec3_t wallYaw;
+					vectoangles( wallTr.plane.normal, wallYaw );
+					ent->currentAngles[YAW] = wallYaw[YAW];
+					client->ps.viewangles[YAW] = wallYaw[YAW];
+					client->ps.legsYaw = wallYaw[YAW];
+
+					client->ps.legsAnim = BOTH_PAIN3;
+					client->ps.torsoAnim = BOTH_PAIN3;
+					client->ps.legsAnimTimer = 999999;
+					client->ps.torsoAnimTimer = 999999;
+					gi.linkentity( ent );
+
+					G_PlayEffect( G_EffectIndex( "blaster/flesh_impact" ), wallTr.endpos, wallTr.plane.normal );
+				}
+			}
+		}
 	}
 	pm.gent = 0;
+
 
 
 	ProcessGenericCmd(ent, pm.cmd.generic_cmd);
