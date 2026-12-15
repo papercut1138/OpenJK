@@ -540,6 +540,22 @@ void G_MissileImpacted( gentity_t *ent, gentity_t *other, vec3_t impactPos, vec3
 			G_Damage( other, ent, ent->owner, velocity,
 					impactPos, damage,
 					ent->dflags, ent->methodOfDeath, hitLoc);
+						// Restore full multi-bolt launch force (bypasses the 120 single-hit knockback cap)
+			if ( ent->methodOfDeath == MOD_BOWCASTER && ent->count > 1 && other->client )
+			{
+				vec3_t launchDir;
+				VectorCopy( velocity, launchDir );
+				if ( VectorNormalize( launchDir ) > 0.0f )
+				{
+					launchDir[2] += 0.25f;
+					VectorNormalize( launchDir );
+					for ( int k = 1; k < ent->count; k++ )
+					{
+						G_ApplyKnockback( other, launchDir, 120.0f );
+					}
+				}
+			}
+
 
 			if ( ent->s.weapon == WP_DEMP2 )
 			{//a hit with demp2 decloaks saboteurs
