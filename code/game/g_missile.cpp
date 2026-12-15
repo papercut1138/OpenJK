@@ -586,13 +586,13 @@ void G_MissileImpacted( gentity_t *ent, gentity_t *other, vec3_t impactPos, vec3
 						other->client->ps.pm_flags |= PMF_STUCK_TO_WALL;
 						other->client->ps.groundEntityNum = wallTr.entityNum;
 
-						// Orient victim facing outward from the wall
+												// Orient victim facing outward from the wall
 						vec3_t wallYaw;
 						vectoangles( wallTr.plane.normal, wallYaw );
 						other->currentAngles[YAW] = wallYaw[YAW];
 						other->client->ps.viewangles[YAW] = wallYaw[YAW];
 						other->client->ps.legsYaw = wallYaw[YAW];
-						other->client->renderInfo.torsoYaw = wallYaw[YAW];
+
 
 
 						// Freeze corpse in a pinned pose on the wall
