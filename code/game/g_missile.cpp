@@ -40,6 +40,8 @@ extern qboolean PM_SaberInIdle( int move );
 extern qboolean PM_SaberInAttack( int move );
 extern qboolean PM_SaberInTransitionAny( int move );
 extern qboolean PM_SaberInSpecialAttack( int anim );
+extern void G_ApplyKnockback( gentity_t *targ, vec3_t newDir, float knockback );
+
 
 //-------------------------------------------------------------------------
 void G_MissileBounceEffect( gentity_t *ent, vec3_t org, vec3_t dir, qboolean hitWorld )
