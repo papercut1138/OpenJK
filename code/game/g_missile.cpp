@@ -592,7 +592,8 @@ void G_MissileImpacted( gentity_t *ent, gentity_t *other, vec3_t impactPos, vec3
 						other->currentAngles[YAW] = wallYaw[YAW];
 						other->client->ps.viewangles[YAW] = wallYaw[YAW];
 						other->client->ps.legsYaw = wallYaw[YAW];
-						other->client->ps.torsoYaw = wallYaw[YAW];
+						other->client->renderInfo.torsoYaw = wallYaw[YAW];
+
 
 						// Freeze corpse in a pinned pose on the wall
 						other->client->ps.legsAnim = BOTH_DEATH1;
