@@ -35,6 +35,9 @@ extern int mLines;
 extern int mTails;
 
 extern vmCvar_t	fx_expensivePhysics;
+extern void CG_AddGhoul2Mark(int type, float size, vec3_t hitloc, vec3_t hitdirection,
+				int entnum, vec3_t entposition, float entangle, CGhoul2Info_v &ghoul2, vec3_t modelScale, int lifeTime, int firstModel, vec3_t uaxis );
+
 
 // Helper function
 //-------------------------
@@ -318,35 +321,34 @@ bool CParticle::UpdateOrigin()
 				{
 					theFxScheduler.PlayEffect( mImpactFxID, trace.endpos, trace.plane.normal );
 
-					// Splatter blood onto any living NPC, dead corpse, or 3D Ghoul2 prop hit by a droplet
-										if ( trace.entityNum >= 0 && trace.entityNum != ENTITYNUM_WORLD )
+										// Splatter blood onto any living NPC, dead corpse, or 3D Ghoul2 prop hit by a droplet
+					if ( trace.entityNum >= 0 && trace.entityNum != ENTITYNUM_WORLD )
 					{
 						centity_t *hitCent = &cg_entities[trace.entityNum];
-						if ( hitCent->ghoul2.IsValid() )
+						if ( hitCent->gent && hitCent->gent->ghoul2.IsValid() )
 						{
-							SSkinGoreData gore;
-							memset( &gore, 0, sizeof(gore) );
-							VectorCopy( hitCent->lerpAngles, gore.angles );
-							VectorCopy( hitCent->lerpOrigin, gore.position );
-							VectorCopy( trace.endpos, gore.hitLocation );
-							VectorScale( trace.plane.normal, -1.0f, gore.hitDirection );
-							gore.radius = Q_flrand( 6.0f, 12.0f );
-							gore.time = cg.time;
-							gore.shader = cgi_R_RegisterShader( "gfx/effects/blood_gore" );
-							gore.myIndex = trace.entityNum;
-							gore.lifeTime = 0;
-							gore.growDuration = 0;
-							gore.useTheta = qfalse;
-							gore.frontFaces = qtrue;
-							gore.backFaces = qtrue;
-							gore.baseAlpha = 1.0f;
-							gore.fadeOutTime = 0;
-							gore.scale = 1.0f;
+							vec3_t splashDir;
+							VectorScale( trace.plane.normal, -1.0f, splashDir );
+							float yawAngle = hitCent->gent->client ? hitCent->gent->client->renderInfo.legsYaw : hitCent->lerpAngles[YAW];
 
-							cgi_G2API_AddSkinGore( hitCent->ghoul2, gore );
+							CG_AddGhoul2Mark(
+								cgi_R_RegisterShader( "gfx/effects/blood_gore" ),
+								Q_flrand( 6.0f, 12.0f ),
+								trace.endpos,
+								splashDir,
+								trace.entityNum,
+								hitCent->lerpOrigin,
+								yawAngle,
+								hitCent->gent->ghoul2,
+								hitCent->currentState.modelScale,
+								0,
+								0,
+								NULL
+							);
 						}
 					}
 				}
+
 
 
 
