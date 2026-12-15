@@ -59,7 +59,7 @@ static void WP_BowcasterMainFire( gentity_t *ent )
 		}
 	}
 
-		int chargeLevel = ( level.time - ent->client->ps.weaponChargeTime ) / BOWCASTER_CHARGE_UNIT;
+			int chargeLevel = ( level.time - ent->client->ps.weaponChargeTime ) / BOWCASTER_CHARGE_UNIT;
 
 	if ( chargeLevel < 1 )
 	{
@@ -70,28 +70,26 @@ static void WP_BowcasterMainFire( gentity_t *ent )
 		chargeLevel = 5;
 	}
 
-	// Keep the full charge time scaling, but fire 1 single concentrated Gaffi bolt instead of a fan spread
+	// Single concentrated bolt with full multi-bolt damage scaling (1x to 5x)
 	count = 1;
-	if ( chargeLevel > 1 )
-	{
-		// Scale damage up to ~2.5x at full charge (equivalent to landing multiple spread bolts in one hit)
-		damage = (int)( damage * ( 1.0f + ( chargeLevel - 1 ) * 0.375f ) );
-	}
+	damage *= chargeLevel;
 
 	WP_MissileTargetHint(ent, start, forwardVec);
 	for ( int i = 0; i < count; i++ )
 	{
-		// Faster, tighter bolt the longer you hold charge
-		vel = BOWCASTER_VELOCITY * ( 1.0f + ( chargeLevel - 1 ) * 0.12f );
+		// Keep vanilla bolt velocity so collision & flight stay smooth
+		vel = BOWCASTER_VELOCITY * ( Q_flrand(-1.0f, 1.0f) * BOWCASTER_VEL_RANGE + 1.0f );
 
 		vectoangles( forwardVec, angs );
 
 		if ( !(ent->client->ps.forcePowersActive&(1<<FP_SEE))
 			|| ent->client->ps.forcePowerLevel[FP_SEE] < FORCE_LEVEL_2 )
 		{//force sight 2+ gives perfect aim
-			// Reduce spread on charged shots so impalement shots fly laser-straight
-			float spreadScale = ( chargeLevel >= 3 ) ? 0.0f : 0.2f;
-			angs[PITCH] += Q_flrand(-1.0f, 1.0f) * BOWCASTER_ALT_SPREAD * spreadScale;
+			// Laser-straight aim on charged shots, slight slop only on uncharged tap-fire
+			if ( chargeLevel == 1 )
+			{
+				angs[PITCH] += Q_flrand(-1.0f, 1.0f) * BOWCASTER_ALT_SPREAD * 0.2f;
+			}
 			if ( ent->NPC )
 			{
 				angs[PITCH] += ( Q_flrand(-1.0f, 1.0f) * (BLASTER_NPC_SPREAD+(6-ent->NPC->currentAim)*0.25f) );
@@ -105,7 +103,8 @@ static void WP_BowcasterMainFire( gentity_t *ent )
 
 		missile->classname = "bowcaster_proj";
 		missile->s.weapon = WP_BOWCASTER;
-		missile->count = chargeLevel; // Store charge level (1..5) on the bolt for wall-impalement check!
+		missile->count = chargeLevel; // Store charge level (1..5) for knockback & wall-pinning
+
 
 		VectorSet( missile->maxs, BOWCASTER_SIZE, BOWCASTER_SIZE, BOWCASTER_SIZE );
 		VectorScale( missile->maxs, -1, missile->mins );
