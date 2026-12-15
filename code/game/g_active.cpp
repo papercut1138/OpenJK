@@ -5401,11 +5401,22 @@ extern cvar_t	*g_skippingcin;
 		pm.cmd.weapon = ent->client->ps.weapon;
 	}
 
-	VectorCopy( client->ps.origin, oldOrigin );
+		VectorCopy( client->ps.origin, oldOrigin );
 
-	// perform a pmove
-	Pmove( &pm );
+	// Keep Bowcaster wall-pinned corpses frozen on the wall instead of dropping via Pmove gravity
+	if ( ent->health <= 0 && (ent->svFlags & SVF_CUSTOM_GRAVITY) && client->ps.gravity == 0 )
+	{
+		VectorClear( client->ps.velocity );
+		ent->s.pos.trType = TR_STATIONARY;
+		VectorClear( ent->s.pos.trDelta );
+	}
+	else
+	{
+		// perform a pmove
+		Pmove( &pm );
+	}
 	pm.gent = 0;
+
 
 	ProcessGenericCmd(ent, pm.cmd.generic_cmd);
 
