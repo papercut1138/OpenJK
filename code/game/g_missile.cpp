@@ -543,20 +543,20 @@ void G_MissileImpacted( gentity_t *ent, gentity_t *other, vec3_t impactPos, vec3
 					impactPos, damage,
 					ent->dflags, ent->methodOfDeath, hitLoc);
 						// Restore full multi-bolt launch force (bypasses the 120 single-hit knockback cap)
-			if ( ent->methodOfDeath == MOD_BOWCASTER && ent->count > 1 && other->client )
+						// Smooth charge-scaled launch force (no extra knockback on quick tap, heavy launch on full charge)
+			if ( ent->methodOfDeath == MOD_BOWCASTER && ent->count >= 2 && other->client )
 			{
 				vec3_t launchDir;
 				VectorCopy( velocity, launchDir );
 				if ( VectorNormalize( launchDir ) > 0.0f )
 				{
-					launchDir[2] += 0.25f;
+					launchDir[2] += 0.15f;
 					VectorNormalize( launchDir );
-					for ( int k = 1; k < ent->count; k++ )
-					{
-						G_ApplyKnockback( other, launchDir, 120.0f );
-					}
+					float extraKnockback = ( ent->count - 1 ) * 55.0f; // 55 at lvl 2 -> 220 at full lvl 5
+					G_ApplyKnockback( other, launchDir, extraKnockback );
 				}
 			}
+
 
 
 			if ( ent->s.weapon == WP_DEMP2 )
