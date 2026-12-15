@@ -545,31 +545,32 @@ void G_MissileImpacted( gentity_t *ent, gentity_t *other, vec3_t impactPos, vec3
 					impactPos, damage,
 					ent->dflags, ent->methodOfDeath, hitLoc);
 
-						// Smooth charge-scaled launch force
+									// Smooth charge-scaled launch force
 			if ( ent->methodOfDeath == MOD_BOWCASTER && ent->count >= 2 && other->client )
 			{
 				vec3_t launchDir;
 				VectorCopy( velocity, launchDir );
 				if ( VectorNormalize( launchDir ) > 0.0f )
 				{
-					// Keep lethal charged shots flat/horizontal so bodies slam straight into walls at chest height
 					if ( ent->count >= 3 && other->health <= 0 && other->s.number != 0 && G_StandardHumanoid( other ) )
 					{
-						launchDir[2] = 0.02f;
+						// Strictly horizontal launch with tiny 80-unit floor clearance (never rockets skyward)
+						launchDir[2] = 0.0f;
 						VectorNormalize( launchDir );
-						VectorClear( other->client->ps.velocity ); // Clear any upward spike from G_Damage
+						VectorClear( other->client->ps.velocity );
+						G_ApplyKnockback( other, launchDir, ( ent->count - 1 ) * 55.0f );
+						other->client->ps.velocity[2] = 80.0f;
 					}
 					else
 					{
 						launchDir[2] += 0.15f;
 						VectorNormalize( launchDir );
+						G_ApplyKnockback( other, launchDir, ( ent->count - 1 ) * 55.0f );
 					}
-					float extraKnockback = ( ent->count - 1 ) * 55.0f;
-					G_ApplyKnockback( other, launchDir, extraKnockback );
 				}
 			}
 
-			// Charged Bowcaster Bolt (chargeLevel >= 3): Tag killed humanoids for mid-air wall pinning
+			// Charged Bowcaster Bolt (chargeLevel >= 3): Tag killed humanoids for short-range wall pinning
 			if ( ent->methodOfDeath == MOD_BOWCASTER
 				&& ent->count >= 3
 				&& other->client
@@ -577,9 +578,11 @@ void G_MissileImpacted( gentity_t *ent, gentity_t *other, vec3_t impactPos, vec3
 				&& other->s.number != 0
 				&& G_StandardHumanoid( other ) )
 			{
+				VectorCopy( other->currentOrigin, other->pos1 ); // Record starting position for max-distance cap
 				other->svFlags |= SVF_CUSTOM_GRAVITY;
 				other->client->ps.gravity = 800;
 			}
+
 
 
 			if ( ent->s.weapon == WP_DEMP2 )
