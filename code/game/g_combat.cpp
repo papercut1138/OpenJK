@@ -2325,7 +2325,9 @@ qboolean G_DoDismemberment( gentity_t *self, vec3_t point, int mod, int damage, 
 	// dismemberment -- FIXME: should have a check for how long npc has been dead so people can't
 	// continue to dismember a dead body long after it's been dead
 	//NOTE that you can only cut one thing off unless the debug_subdivisions is on
-	if ( ( g_dismemberment->integer || g_saberRealisticCombat->integer > 1 ) && mod == MOD_SABER )//only lightsaber
+	if ( force || (( g_dismemberment->integer || g_saberRealisticCombat->integer > 1 ) && mod == MOD_SABER) )
+		
+
 	{//FIXME: don't do strcmps here
 		if ( G_StandardHumanoid( self )
 			&& (force||g_dismemberProbabilities->value>0.0f||G_Dismemberable2( self, hitLoc )) )
@@ -2343,10 +2345,10 @@ qboolean G_DoDismemberment( gentity_t *self, vec3_t point, int mod, int damage, 
 			char	limbCapName[MAX_QPATH];
 			char	stubCapName[MAX_QPATH];
 
-			switch( hitLoc )//self->hitLoc
+						switch( hitLoc )//self->hitLoc
 			{
 			case HL_LEG_RT:
-				if ( g_dismemberment->integer > 1 )
+				if ( force || g_dismemberment->integer > 1 )
 				{
 					doDismemberment = qtrue;
 					limbBone = "rtibia";
@@ -2363,7 +2365,7 @@ qboolean G_DoDismemberment( gentity_t *self, vec3_t point, int mod, int damage, 
 				}
 				break;
 			case HL_LEG_LT:
-				if ( g_dismemberment->integer > 1 )
+				if ( force || g_dismemberment->integer > 1 )
 				{
 					doDismemberment = qtrue;
 					limbBone = "ltibia";
@@ -2399,7 +2401,7 @@ qboolean G_DoDismemberment( gentity_t *self, vec3_t point, int mod, int damage, 
 			case HL_CHEST_RT:
 			case HL_ARM_RT:
 			case HL_BACK_RT:
-				if ( g_dismemberment->integer )
+				if ( force || g_dismemberment->integer )
 				{
 					doDismemberment = qtrue;
 					limbBone = "rhumerus";
@@ -2418,7 +2420,7 @@ qboolean G_DoDismemberment( gentity_t *self, vec3_t point, int mod, int damage, 
 			case HL_CHEST_LT:
 			case HL_ARM_LT:
 			case HL_BACK_LT:
-				if ( g_dismemberment->integer &&
+				if ( (force || g_dismemberment->integer) &&
 					(!self->s.number||!self->message))
 				{//either the player or not carrying a key on my arm
 					doDismemberment = qtrue;
@@ -2436,7 +2438,7 @@ qboolean G_DoDismemberment( gentity_t *self, vec3_t point, int mod, int damage, 
 				}
 				break;
 			case HL_HAND_RT:
-				if ( g_dismemberment->integer )
+				if ( force || g_dismemberment->integer )
 				{
 					doDismemberment = qtrue;
 					limbBone = "rradiusX";
@@ -2453,7 +2455,7 @@ qboolean G_DoDismemberment( gentity_t *self, vec3_t point, int mod, int damage, 
 				}
 				break;
 			case HL_HAND_LT:
-				if ( g_dismemberment->integer )
+				if ( force || g_dismemberment->integer )
 				{
 					doDismemberment = qtrue;
 					limbBone = "lradiusX";
@@ -2470,7 +2472,7 @@ qboolean G_DoDismemberment( gentity_t *self, vec3_t point, int mod, int damage, 
 				}
 				break;
 			case HL_HEAD:
-				if ( g_dismemberment->integer > 2 )
+				if ( force || g_dismemberment->integer > 2 )
 				{
 					doDismemberment = qtrue;
 					limbBone = "cervical";
@@ -2492,6 +2494,7 @@ qboolean G_DoDismemberment( gentity_t *self, vec3_t point, int mod, int damage, 
 			default:
 				break;
 			}
+
 			if ( doDismemberment )
 			{
 				return G_Dismember( self, point, limbBone, rotateBone, limbName,
@@ -6981,7 +6984,7 @@ void G_RadiusDamage ( const vec3_t origin, gentity_t *attacker, float damage, fl
 				ent->splashRadius = radius;// * ( 1.0 - dist / radius );
 			}
 
-									G_Damage (ent, NULL, attacker, dir, origin, (int)points, dFlags, mod);
+												G_Damage (ent, NULL, attacker, dir, origin, (int)points, dFlags, mod);
 
 			if ( mod != MOD_CONC && mod != MOD_CONC_ALT
 				&& mod != MOD_GAS && mod != MOD_DEMP2_ALT
@@ -7005,9 +7008,80 @@ void G_RadiusDamage ( const vec3_t origin, gentity_t *attacker, float damage, fl
 				{
 					G_PlayEffect( G_EffectIndex( "blaster/flesh_impact" ), hitPoint, splashDir );
 				}
+
+				// 3-Tier Realistic Directional Explosive Dismemberment (fresh kills & dead corpses)
+				if ( ent->health <= 0 && ent->s.number != 0 )
+				{
+					vec3_t toBlast, forward, right, up;
+					AngleVectors( ent->currentAngles, forward, right, up );
+					VectorSubtract( origin, ent->currentOrigin, toBlast );
+
+					float dz = toBlast[2];
+					toBlast[2] = 0.0f;
+					VectorNormalize( toBlast );
+					float sideDot = DotProduct( toBlast, right ); // > 0 = blast on right side, < 0 = left side
+
+					int primaryLoc = HL_NONE;
+					int secondaryLoc = HL_NONE;
+
+					if ( dz < -8.0f )
+					{
+						// Low blast at feet (floor grenade / trip mine) -> severs nearest leg(s)
+						if ( sideDot >= 0.0f )
+						{
+							primaryLoc = HL_LEG_RT;
+							secondaryLoc = HL_LEG_LT;
+						}
+						else
+						{
+							primaryLoc = HL_LEG_LT;
+							secondaryLoc = HL_LEG_RT;
+						}
+					}
+					else if ( dz > 22.0f )
+					{
+						// High blast at head/shoulder level -> severs head + nearest arm
+						primaryLoc = HL_HEAD;
+						secondaryLoc = (sideDot >= 0.0f) ? HL_ARM_RT : HL_ARM_LT;
+					}
+					else
+					{
+						// Torso-level blast -> severs nearest arm/hand, plus head or leg at point-blank
+						if ( sideDot > 0.25f )
+						{
+							primaryLoc = (points >= 45.0f) ? HL_ARM_RT : HL_HAND_RT;
+							secondaryLoc = (Q_irand( 0, 1 ) == 0) ? HL_HEAD : HL_LEG_RT;
+						}
+						else if ( sideDot < -0.25f )
+						{
+							primaryLoc = (points >= 45.0f) ? HL_ARM_LT : HL_HAND_LT;
+							secondaryLoc = (Q_irand( 0, 1 ) == 0) ? HL_HEAD : HL_LEG_LT;
+						}
+						else
+						{
+							primaryLoc = HL_HEAD;
+							secondaryLoc = (Q_irand( 0, 1 ) == 0) ? HL_ARM_LT : HL_ARM_RT;
+						}
+					}
+
+					// Tier 2 Overpressure (points >= 30): severs primary facing limb
+					if ( points >= 30.0f && primaryLoc != HL_NONE )
+					{
+						ent->client->dismembered = false;
+						G_DoDismemberment( ent, hitPoint, mod, (int)points, primaryLoc, qtrue );
+					}
+
+					// Tier 3 Point-Blank Overpressure (points >= 65): severs secondary limb too
+					if ( points >= 65.0f && secondaryLoc != HL_NONE )
+					{
+						ent->client->dismembered = false;
+						G_DoDismemberment( ent, hitPoint, mod, (int)points, secondaryLoc, qtrue );
+					}
+				}
 			}
 		}
 	}
 }
+
 
 
