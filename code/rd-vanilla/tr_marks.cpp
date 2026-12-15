@@ -328,11 +328,13 @@ int R_MarkFragments( int numPoints, const vec3_t *points, const vec3_t projectio
 		if ( VectorLengthSquared( rent->e.origin ) > 0.01f )
 			continue;
 
-		vec3_t bMins, bMaxs;
+				vec3_t bMins, bMaxs;
 		VectorAdd( bMod->bmodel->bounds[0], rent->e.origin, bMins );
 		VectorAdd( bMod->bmodel->bounds[1], rent->e.origin, bMaxs );
-		if ( !BoundsIntersect( mins, maxs, bMins, bMaxs ) )
+		if ( bMins[0] > maxs[0] || bMins[1] > maxs[1] || bMins[2] > maxs[2] ||
+			 bMaxs[0] < mins[0] || bMaxs[1] < mins[1] || bMaxs[2] < mins[2] )
 			continue;
+
 
 		for ( int sIdx = 0; sIdx < bMod->bmodel->numSurfaces && numsurfaces < 64; sIdx++ )
 		{
