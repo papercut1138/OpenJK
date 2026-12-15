@@ -319,10 +319,10 @@ bool CParticle::UpdateOrigin()
 					theFxScheduler.PlayEffect( mImpactFxID, trace.endpos, trace.plane.normal );
 
 					// Splatter blood onto any living NPC, dead corpse, or 3D Ghoul2 prop hit by a droplet
-					if ( trace.entityNum >= 0 && trace.entityNum != ENTITYNUM_WORLD )
+										if ( trace.entityNum >= 0 && trace.entityNum != ENTITYNUM_WORLD )
 					{
 						centity_t *hitCent = &cg_entities[trace.entityNum];
-						if ( hitCent->gent && hitCent->gent->ghoul2.IsValid() )
+						if ( hitCent->ghoul2.IsValid() )
 						{
 							SSkinGoreData gore;
 							memset( &gore, 0, sizeof(gore) );
@@ -343,10 +343,11 @@ bool CParticle::UpdateOrigin()
 							gore.fadeOutTime = 0;
 							gore.scale = 1.0f;
 
-							gi.G2API_AddSkinGore( hitCent->gent->ghoul2, gore );
+							cgi_G2API_AddSkinGore( hitCent->ghoul2, gore );
 						}
 					}
 				}
+
 
 
 				if ( mFlags & FX_KILL_ON_IMPACT	)
