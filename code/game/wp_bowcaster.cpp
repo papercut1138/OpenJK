@@ -59,44 +59,39 @@ static void WP_BowcasterMainFire( gentity_t *ent )
 		}
 	}
 
-	count = ( level.time - ent->client->ps.weaponChargeTime ) / BOWCASTER_CHARGE_UNIT;
+		int chargeLevel = ( level.time - ent->client->ps.weaponChargeTime ) / BOWCASTER_CHARGE_UNIT;
 
-	if ( count < 1 )
+	if ( chargeLevel < 1 )
 	{
-		count = 1;
+		chargeLevel = 1;
 	}
-	else if ( count > 5 )
+	else if ( chargeLevel > 5 )
 	{
-		count = 5;
-	}
-
-	if ( !(count & 1 ))
-	{
-		// if we aren't odd, knock us down a level
-		count--;
+		chargeLevel = 5;
 	}
 
-//	if ( ent->client && ent->client->ps.powerups[PW_WEAPON_OVERCHARGE] > 0 && ent->client->ps.powerups[PW_WEAPON_OVERCHARGE] > cg.time )
-//	{
-//		// in overcharge mode, so doing double damage
-//		damage *= 2;
-//	}
+	// Keep the full charge time scaling, but fire 1 single concentrated Gaffi bolt instead of a fan spread
+	count = 1;
+	if ( chargeLevel > 1 )
+	{
+		// Scale damage up to ~2.5x at full charge (equivalent to landing multiple spread bolts in one hit)
+		damage = (int)( damage * ( 1.0f + ( chargeLevel - 1 ) * 0.375f ) );
+	}
 
 	WP_MissileTargetHint(ent, start, forwardVec);
 	for ( int i = 0; i < count; i++ )
 	{
-		// create a range of different velocities
-		vel = BOWCASTER_VELOCITY * ( Q_flrand(-1.0f, 1.0f) * BOWCASTER_VEL_RANGE + 1.0f );
+		// Faster, tighter bolt the longer you hold charge
+		vel = BOWCASTER_VELOCITY * ( 1.0f + ( chargeLevel - 1 ) * 0.12f );
 
 		vectoangles( forwardVec, angs );
 
 		if ( !(ent->client->ps.forcePowersActive&(1<<FP_SEE))
 			|| ent->client->ps.forcePowerLevel[FP_SEE] < FORCE_LEVEL_2 )
 		{//force sight 2+ gives perfect aim
-			//FIXME: maybe force sight level 3 autoaims some?
-			// add some slop to the fire direction
-			angs[PITCH] += Q_flrand(-1.0f, 1.0f) * BOWCASTER_ALT_SPREAD * 0.2f;
-			angs[YAW]	+= ((i+0.5f) * BOWCASTER_ALT_SPREAD - count * 0.5f * BOWCASTER_ALT_SPREAD );
+			// Reduce spread on charged shots so impalement shots fly laser-straight
+			float spreadScale = ( chargeLevel >= 3 ) ? 0.0f : 0.2f;
+			angs[PITCH] += Q_flrand(-1.0f, 1.0f) * BOWCASTER_ALT_SPREAD * spreadScale;
 			if ( ent->NPC )
 			{
 				angs[PITCH] += ( Q_flrand(-1.0f, 1.0f) * (BLASTER_NPC_SPREAD+(6-ent->NPC->currentAim)*0.25f) );
@@ -110,17 +105,13 @@ static void WP_BowcasterMainFire( gentity_t *ent )
 
 		missile->classname = "bowcaster_proj";
 		missile->s.weapon = WP_BOWCASTER;
+		missile->count = chargeLevel; // Store charge level (1..5) on the bolt for wall-impalement check!
 
 		VectorSet( missile->maxs, BOWCASTER_SIZE, BOWCASTER_SIZE, BOWCASTER_SIZE );
 		VectorScale( missile->maxs, -1, missile->mins );
 
-//		if ( ent->client && ent->client->ps.powerups[PW_WEAPON_OVERCHARGE] > 0 && ent->client->ps.powerups[PW_WEAPON_OVERCHARGE] > cg.time )
-//		{
-//			missile->flags |= FL_OVERCHARGED;
-//		}
-
 		missile->damage = damage;
-		missile->dflags = DAMAGE_DEATH_KNOCKBACK;
+		missile->dflags = DAMAGE_DEATH_KNOCKBACK | DAMAGE_EXTRA_KNOCKBACK;
 		missile->methodOfDeath = MOD_BOWCASTER;
 		missile->clipmask = MASK_SHOT | CONTENTS_LIGHTSABER;
 		missile->splashDamage = weaponData[WP_BOWCASTER].splashDamage;
@@ -131,6 +122,7 @@ static void WP_BowcasterMainFire( gentity_t *ent )
 		ent->client->sess.missionStats.shotsFired++;
 	}
 }
+
 
 //---------------------------------------------------------
 static void WP_BowcasterAltFire( gentity_t *ent )
