@@ -264,12 +264,12 @@ bool CParticle::UpdateOrigin()
 	new_origin[2] = mOrigin1[2] + theFxHelper.mFloatFrameTime * mVel[2];// + time2 * mVel[2];
 
 	// Only perform physics if this object is tagged to do so
-	if ( (mFlags & FX_APPLY_PHYSICS) )
+		if ( (mFlags & FX_APPLY_PHYSICS) )
 	{
 		bool solid;
 
-		if ( (mFlags&FX_EXPENSIVE_PHYSICS)
-			&& fx_expensivePhysics.integer )
+		if ( ((mFlags&FX_EXPENSIVE_PHYSICS) && fx_expensivePhysics.integer)
+			|| (mFlags & FX_IMPACT_RUNS_FX) )
 		{
 			solid = true; // by setting this to true, we force a real trace to happen
 		}
@@ -278,6 +278,7 @@ bool CParticle::UpdateOrigin()
 			// if this returns solid, we need to do a trace
 			solid = !!(CG_PointContents( new_origin, ENTITYNUM_WORLD ) & ( MASK_SHOT | CONTENTS_WATER ));
 		}
+
 
 		if ( solid )
 		{
@@ -313,10 +314,40 @@ bool CParticle::UpdateOrigin()
 			else
 			{
 				// Hit something
-				if ( mFlags & FX_IMPACT_RUNS_FX && !(trace.surfaceFlags & SURF_NOIMPACT ))
+								if ( mFlags & FX_IMPACT_RUNS_FX && !(trace.surfaceFlags & SURF_NOIMPACT ))
 				{
 					theFxScheduler.PlayEffect( mImpactFxID, trace.endpos, trace.plane.normal );
+
+					// Splatter blood onto any living NPC, dead corpse, or 3D Ghoul2 prop hit by a droplet
+					if ( trace.entityNum >= 0 && trace.entityNum != ENTITYNUM_WORLD )
+					{
+						centity_t *hitCent = &cg_entities[trace.entityNum];
+						if ( hitCent->gent && hitCent->gent->ghoul2.IsValid() )
+						{
+							SSkinGoreData gore;
+							memset( &gore, 0, sizeof(gore) );
+							VectorCopy( hitCent->lerpAngles, gore.angles );
+							VectorCopy( hitCent->lerpOrigin, gore.position );
+							VectorCopy( trace.endpos, gore.hitLocation );
+							VectorScale( trace.plane.normal, -1.0f, gore.hitDirection );
+							gore.radius = Q_flrand( 6.0f, 12.0f );
+							gore.time = cg.time;
+							gore.shader = cgi_R_RegisterShader( "gfx/effects/blood_gore" );
+							gore.myIndex = trace.entityNum;
+							gore.lifeTime = 0;
+							gore.growDuration = 0;
+							gore.useTheta = qfalse;
+							gore.frontFaces = qtrue;
+							gore.backFaces = qtrue;
+							gore.baseAlpha = 1.0f;
+							gore.fadeOutTime = 0;
+							gore.scale = 1.0f;
+
+							gi.G2API_AddSkinGore( hitCent->gent->ghoul2, gore );
+						}
+					}
 				}
+
 
 				if ( mFlags & FX_KILL_ON_IMPACT	)
 				{
