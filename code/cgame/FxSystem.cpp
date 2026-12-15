@@ -119,8 +119,13 @@ void SFxHelper::PlayLocalSound( int sfxHandle, int channelNum )
 void SFxHelper::Trace( trace_t *tr, vec3_t start, vec3_t min, vec3_t max,
 						vec3_t end, int skipEntNum, int flags )
 {
+	if ( flags & MASK_SOLID )
+	{
+		flags |= (CONTENTS_CORPSE | CONTENTS_BODY);
+	}
 	CG_Trace( tr, start, min, max, end, skipEntNum, flags );
 }
+
 
 void SFxHelper::G2Trace( trace_t *tr, vec3_t start, vec3_t min, vec3_t max,
 						vec3_t end, int skipEntNum, int flags )
