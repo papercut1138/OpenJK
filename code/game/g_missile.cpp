@@ -541,11 +541,11 @@ void G_MissileImpacted( gentity_t *ent, gentity_t *other, vec3_t impactPos, vec3
 				}
 			}
 
-			G_Damage( other, ent, ent->owner, velocity,
+						G_Damage( other, ent, ent->owner, velocity,
 					impactPos, damage,
 					ent->dflags, ent->methodOfDeath, hitLoc);
-						// Restore full multi-bolt launch force (bypasses the 120 single-hit knockback cap)
-						// Smooth charge-scaled launch force (no extra knockback on quick tap, heavy launch on full charge)
+
+			// Smooth charge-scaled launch force (no extra knockback on quick tap, heavy launch on full charge)
 			if ( ent->methodOfDeath == MOD_BOWCASTER && ent->count >= 2 && other->client )
 			{
 				vec3_t launchDir;
@@ -558,7 +558,8 @@ void G_MissileImpacted( gentity_t *ent, gentity_t *other, vec3_t impactPos, vec3
 					G_ApplyKnockback( other, launchDir, extraKnockback );
 				}
 			}
-						// Charged Bowcaster Bolt (chargeLevel >= 3): Pin killed humanoids to walls behind them
+
+			// Charged Bowcaster Bolt (chargeLevel >= 3): Pin killed humanoids to walls behind them
 			if ( ent->methodOfDeath == MOD_BOWCASTER
 				&& ent->count >= 3
 				&& other->client
@@ -608,30 +609,8 @@ void G_MissileImpacted( gentity_t *ent, gentity_t *other, vec3_t impactPos, vec3
 				}
 			}
 
-
-
-						// Leave the default glowing Bowcaster bolt embedded through the body into the wall
-						gentity_t *pinBolt = G_Spawn();
-						if ( pinBolt )
-						{
-							pinBolt->classname = "bowcaster_pin_bolt";
-							pinBolt->s.eType = ET_MISSILE;
-							pinBolt->s.weapon = WP_BOWCASTER;
-							pinBolt->s.pos.trType = TR_STATIONARY;
-							VectorMA( wallTr.endpos, -6.0f, boltDir, pinBolt->currentOrigin );
-							VectorCopy( pinBolt->currentOrigin, pinBolt->s.pos.trBase );
-							VectorScale( boltDir, 10.0f, pinBolt->s.pos.trDelta );
-							pinBolt->e_ThinkFunc = thinkF_G_FreeEntity;
-							pinBolt->nextthink = level.time + 30000;
-							gi.linkentity( pinBolt );
-						}
-					}
-				}
-			}
-	
-
-
 			if ( ent->s.weapon == WP_DEMP2 )
+
 			{//a hit with demp2 decloaks saboteurs
 				if ( other && other->client && other->client->NPC_class == CLASS_SABOTEUR )
 				{//FIXME: make this disabled cloak hold for some amount of time?
