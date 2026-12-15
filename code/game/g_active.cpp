@@ -5401,87 +5401,12 @@ extern cvar_t	*g_skippingcin;
 		pm.cmd.weapon = ent->client->ps.weapon;
 	}
 
-					VectorCopy( client->ps.origin, oldOrigin );
+						VectorCopy( client->ps.origin, oldOrigin );
 
-	// Keep Bowcaster wall-pinned corpses frozen on the wall
-	if ( ent->health <= 0 && (ent->svFlags & SVF_CUSTOM_GRAVITY) && client->ps.gravity == 0 )
-	{
-		VectorClear( client->ps.velocity );
-		ent->s.pos.trType = TR_STATIONARY;
-		VectorClear( ent->s.pos.trDelta );
-	}
-	else
-	{
-		qboolean pinnedThisFrame = qfalse;
-
-				// Check BEFORE Pmove using velocity-scaled lookahead so fast corpses never hit PM_StepSlideMove
-		if ( ent->health <= 0 && (ent->svFlags & SVF_CUSTOM_GRAVITY) && client->ps.gravity > 0 )
-		{
-			// Never let vertical velocity spike upward, and drop normally if no wall within 180 units
-			if ( client->ps.velocity[2] > 120.0f )
-			{
-				client->ps.velocity[2] = 120.0f;
-			}
-			if ( DistanceHorizontal( client->ps.origin, ent->pos1 ) > 180.0f )
-			{
-				ent->svFlags &= ~SVF_CUSTOM_GRAVITY;
-				client->ps.gravity = g_gravity->value;
-			}
-			else
-			{
-				vec3_t moveDir, checkEnd;
-				trace_t wallTr;
-				VectorCopy( client->ps.velocity, moveDir );
-				moveDir[2] = 0.0f;
-				float horizSpeed = VectorNormalize( moveDir );
-
-				if ( horizSpeed > 120.0f )
-				{
-					float lookAhead = ( horizSpeed * 0.06f ) + 16.0f;
-					VectorMA( client->ps.origin, lookAhead, moveDir, checkEnd );
-					gi.trace( &wallTr, client->ps.origin, ent->mins, ent->maxs, checkEnd, ent->s.number, MASK_SOLID, (EG2_Collision)0, 0 );
-
-					// Pin ONLY on vertical walls (ignore floors/ceilings)
-					if ( wallTr.fraction < 1.0f && !wallTr.startsolid && !(wallTr.surfaceFlags & SURF_SKY) && fabs( wallTr.plane.normal[2] ) < 0.4f )
-					{
-						VectorCopy( wallTr.endpos, client->ps.origin );
-						G_SetOrigin( ent, wallTr.endpos );
-						VectorCopy( wallTr.endpos, ent->s.pos.trBase );
-						VectorClear( ent->s.pos.trDelta );
-						VectorClear( client->ps.velocity );
-						ent->s.pos.trType = TR_STATIONARY;
-						client->ps.gravity = 0;
-						client->ps.groundEntityNum = wallTr.entityNum;
-						ent->flags |= FL_NO_KNOCKBACK;
-
-						// Face outward from the wall in an upright slumped torso-hit pose
-						vec3_t wallYaw;
-						vectoangles( wallTr.plane.normal, wallYaw );
-						ent->currentAngles[YAW] = wallYaw[YAW];
-						client->ps.viewangles[YAW] = wallYaw[YAW];
-						client->ps.legsYaw = wallYaw[YAW];
-
-						client->ps.legsAnim = BOTH_PAIN3;
-						client->ps.torsoAnim = BOTH_PAIN3;
-						client->ps.legsAnimTimer = 999999;
-						client->ps.torsoAnimTimer = 999999;
-						gi.linkentity( ent );
-
-						G_PlayEffect( G_EffectIndex( "blaster/flesh_impact" ), wallTr.endpos, wallTr.plane.normal );
-						pinnedThisFrame = qtrue;
-					}
-				}
-			}
-		}
-
-
-		if ( !pinnedThisFrame )
-		{
-			// perform a pmove
-			Pmove( &pm );
-		}
-	}
+	// perform a pmove
+	Pmove( &pm );
 	pm.gent = 0;
+
 
 
 
