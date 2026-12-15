@@ -6877,8 +6877,9 @@ void G_RadiusDamage ( const vec3_t origin, gentity_t *attacker, float damage, fl
 
 		if ( ent == ignore )
 			continue;
-		if ( !ent->takedamage )
+				if ( !ent->takedamage && !(ent->client && (ent->contents & CONTENTS_CORPSE)) )
 			continue;
+
 		if ( !ent->contents )
 			continue;
 
@@ -6967,7 +6968,31 @@ void G_RadiusDamage ( const vec3_t origin, gentity_t *attacker, float damage, fl
 				ent->splashRadius = radius;// * ( 1.0 - dist / radius );
 			}
 
-			G_Damage (ent, NULL, attacker, dir, origin, (int)points, dFlags, mod);
+						G_Damage (ent, NULL, attacker, dir, origin, (int)points, dFlags, mod);
+
+			if ( (mod == MOD_THERMAL || mod == MOD_THERMAL_ALT)
+				&& ent->client
+				&& G_StandardHumanoid( ent ) )
+			{
+				vec3_t hitPoint, splashDir;
+				VectorCopy( ent->currentOrigin, hitPoint );
+				if ( ent->health > 0 )
+				{
+					hitPoint[2] += 16.0f;
+				}
+				VectorSubtract( hitPoint, origin, splashDir );
+				if ( VectorNormalize( splashDir ) == 0.0f )
+				{
+					VectorSet( splashDir, 0.0f, 0.0f, 1.0f );
+				}
+
+				G_PlayEffect( G_EffectIndex( "blaster/flesh_impact" ), hitPoint, splashDir );
+				if ( points > 50.0f )
+				{
+					G_PlayEffect( G_EffectIndex( "blaster/flesh_impact" ), hitPoint, splashDir );
+				}
+			}
 		}
 	}
 }
+
