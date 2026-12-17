@@ -70,6 +70,14 @@ typedef enum //# animNumber_e
 	BOTH_DEATH23,			//#
 	BOTH_DEATH24,			//#
 	BOTH_DEATH25,			//#
+		BOTH_DEATH24,			//#
+	BOTH_DEATH25,			//#
+	BOTH_DEATH26,			//#
+	BOTH_DEATH27,			//#
+	BOTH_DEATH28,			//#
+	BOTH_DEATH29,			//#
+	BOTH_DEATH30,			//#
+
 
 	BOTH_DEATHFORWARD1,		//# First Death in which they get thrown forward
 	BOTH_DEATHFORWARD2,		//# Second Death in which they get thrown forward
