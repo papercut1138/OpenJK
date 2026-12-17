@@ -2995,9 +2995,14 @@ void CG_MissileHitWall( centity_t *cent, int weapon, vec3_t origin, vec3_t dir, 
 		theFxScheduler.PlayEffect( "thermal/shockwave", origin );
 		break;
 
-	case WP_EMPLACED_GUN:
-		FX_EmplacedHitWall( origin, dir, (qboolean)(cent->gent&&cent->gent->alt_fire) );
+		case WP_EMPLACED_GUN:
+		FX_EmplacedHitPlayer( origin, dir, (qboolean)(cent->gent&&cent->gent->alt_fire) );
+		if ( humanoid )
+		{
+			FX_BlasterWeaponHitPlayer( other, origin, dir, humanoid );
+		}
 		break;
+
 
 	case WP_ATST_MAIN:
 		FX_ATSTMainHitWall( origin, dir );
