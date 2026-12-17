@@ -70,8 +70,6 @@ typedef enum //# animNumber_e
 	BOTH_DEATH23,			//#
 	BOTH_DEATH24,			//#
 	BOTH_DEATH25,			//#
-		BOTH_DEATH24,			//#
-	BOTH_DEATH25,			//#
 	BOTH_DEATH26,			//#
 	BOTH_DEATH27,			//#
 	BOTH_DEATH28,			//#
