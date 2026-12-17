@@ -6809,12 +6809,14 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, const
 					VectorCopy( targ->currentOrigin, targ->pos1 );
 				}
 			}
-			if ( !alreadyDead && !targ->enemy )
+						if ( !alreadyDead && !targ->enemy )
 			{//just killed and didn't have an enemy before
 				targ->enemy = attacker;
 			}
 
+			g_lastDamageMOD = mod;
 			GEntity_DieFunc( targ, inflictor, attacker, take, mod, dflags, hitLoc );
+
 		}
 		else
 		{
