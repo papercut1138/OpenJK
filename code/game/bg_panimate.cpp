@@ -6691,7 +6691,6 @@ qboolean PM_InDeathAnim ( void )
 	case BOTH_DEATH23:			//#
 	case BOTH_DEATH24:			//#
 	case BOTH_DEATH25:			//#
-		case BOTH_DEATH25:			//#
 	case BOTH_DEATH26:			//#
 	case BOTH_DEATH27:			//#
 	case BOTH_DEATH28:			//#
