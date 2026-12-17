@@ -2389,10 +2389,18 @@ qboolean G_DoDismemberment( gentity_t *self, vec3_t point, int mod, int damage, 
 					limbRollBase = 0;
 					limbPitchBase = 0;
 				}
-				break;
+							break;
+			case HL_CHEST:
+			case HL_BACK:
+				if ( !emplacedTurret )
+				{
+					break;
+				}
+				// fall through to HL_WAIST for mounted turret center-torso hits
 			case HL_WAIST:
 				if ( (g_dismemberment->integer > 2 || emplacedTurret) &&
 					(!self->s.number||!self->message))
+
 
 				{
 					doDismemberment = qtrue;
@@ -2499,8 +2507,7 @@ qboolean G_DoDismemberment( gentity_t *self, vec3_t point, int mod, int damage, 
 				break;
 			case HL_FOOT_RT:
 			case HL_FOOT_LT:
-			case HL_CHEST:
-			case HL_BACK:
+			
 			default:
 				break;
 			}
