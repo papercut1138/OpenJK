@@ -4646,10 +4646,11 @@ extern void RunEmplacedWeapon( gentity_t *ent, usercmd_t **ucmd );
 		}
 	}
 
-	//do any dismemberment if there's any to do...
-	if ( (dflags&DAMAGE_DISMEMBER)
-		&& G_DoDismemberment( self, self->pos1, meansOfDeath, damage, hitLoc )
+		//do any dismemberment if there's any to do...
+	if ( ((dflags&DAMAGE_DISMEMBER) || meansOfDeath == MOD_EMPLACED)
+		&& G_DoDismemberment( self, self->pos1, meansOfDeath, damage, hitLoc, (qboolean)(meansOfDeath == MOD_EMPLACED) )
 		&& !specialAnim )
+
 	{//we did dismemberment and our death anim is okay to override
 		if ( hitLoc == HL_HAND_RT && self->locationDamage[hitLoc] >= Q3_INFINITE && cliff_fall != 2 && self->client->ps.groundEntityNum != ENTITYNUM_NONE )
 		{//just lost our right hand and we're on the ground, use the special anim
