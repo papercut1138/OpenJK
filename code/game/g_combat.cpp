@@ -6467,6 +6467,16 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, const
 	}
 
 	// do the damage
+	if ( targ->classname && !Q_stricmp( targ->classname, "emplaced_gun" )
+		&& attacker && attacker->s.number != 0 )
+	{
+		take = (int)( take * 0.10f );
+		if ( take < 1 )
+		{
+			take = 1;
+		}
+	}
+
 	if ( targ->health <= 0 )
 	{
 		alreadyDead = qtrue;
