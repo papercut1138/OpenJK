@@ -3462,15 +3462,36 @@ static int G_PickDeathAnim( gentity_t *self, vec3_t point, int damage, int mod, 
 						deathAnim = BOTH_DEATHBACKWARD2;//chest: flip back
 					}
 				}
-				else if ( thrown < -200 && Q_irand( 0, 1 ) )
+								else if ( thrown < -200 && Q_irand( 0, 1 ) )
 				{
 					deathAnim = BOTH_DEATH15;//chest: roll backward
 				}
 				else
 				{
-					deathAnim = BOTH_DEATH1;//chest: backward med
+					switch ( Q_irand( 0, 5 ) )
+					{
+					case 0:
+						deathAnim = BOTH_DEATH1;//chest: backward med
+						break;
+					case 1:
+						deathAnim = BOTH_DEATH26;
+						break;
+					case 2:
+						deathAnim = BOTH_DEATH27;
+						break;
+					case 3:
+						deathAnim = BOTH_DEATH28;
+						break;
+					case 4:
+						deathAnim = BOTH_DEATH29;
+						break;
+					default:
+						deathAnim = BOTH_DEATH30;
+						break;
+					}
 				}
 				break;
+
 			case HL_HEAD:
 				if ( damage <= self->max_health*0.5 && Q_irand(0,2) )
 				{
