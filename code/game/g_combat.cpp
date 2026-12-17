@@ -3665,9 +3665,9 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 		else
 		{
 			anim = G_PickDeathAnim( self, self->pos1, damage, meansOfDeath, hitLoc );
-			if ( dflags & DAMAGE_DISMEMBER )
+			if ( (dflags & DAMAGE_DISMEMBER) || meansOfDeath == MOD_EMPLACED )
 			{
-				G_DoDismemberment( self, self->pos1, meansOfDeath, damage, hitLoc );
+				G_DoDismemberment( self, self->pos1, meansOfDeath, damage, hitLoc, (qboolean)(meansOfDeath == MOD_EMPLACED) );
 			}
 			if ( anim >= 0 )
 			{
