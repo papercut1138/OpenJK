@@ -2995,13 +2995,10 @@ void CG_MissileHitWall( centity_t *cent, int weapon, vec3_t origin, vec3_t dir, 
 		theFxScheduler.PlayEffect( "thermal/shockwave", origin );
 		break;
 
-		case WP_EMPLACED_GUN:
-		FX_EmplacedHitPlayer( origin, dir, (qboolean)(cent->gent&&cent->gent->alt_fire) );
-		if ( humanoid )
-		{
-			FX_BlasterWeaponHitPlayer( other, origin, dir, humanoid );
-		}
+			case WP_EMPLACED_GUN:
+		FX_EmplacedHitWall( origin, dir, (qboolean)(cent->gent&&cent->gent->alt_fire) );
 		break;
+
 
 
 	case WP_ATST_MAIN:
@@ -3141,9 +3138,14 @@ void CG_MissileHitPlayer( centity_t *cent, int weapon, vec3_t origin, vec3_t dir
 		theFxScheduler.PlayEffect( "thermal/shockwave", origin );
 		break;
 
-	case WP_EMPLACED_GUN:
+		case WP_EMPLACED_GUN:
 		FX_EmplacedHitPlayer( origin, dir, (qboolean)(cent->gent&&cent->gent->alt_fire) );
+		if ( humanoid )
+		{
+			FX_BlasterWeaponHitPlayer( other, origin, dir, humanoid );
+		}
 		break;
+
 
 	case WP_TRIP_MINE:
 		theFxScheduler.PlayEffect( "tripmine/explosion", origin, dir );
