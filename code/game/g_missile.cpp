@@ -1421,9 +1421,9 @@ void G_RunMissile( gentity_t *ent )
 			CCollisionRecord &coll = tr.G2CollisionMap[i];
 			gentity_t	*hitEnt = &g_entities[coll.mEntityNum];
 
-			// process collision records here...
+						// process collision records here...
 			// make sure we only do this once, not for all the entrance wounds we might generate
-			if ((coll.mFlags & G2_FRONTFACE)/* && !(hitModel)*/ && hitEnt->health)
+			if ((coll.mFlags & G2_FRONTFACE)/* && !(hitModel)*/ && (hitEnt->health || ent->methodOfDeath == MOD_EMPLACED))
 			{
 				if (trHitLoc==HL_NONE)
 				{
@@ -1432,6 +1432,7 @@ void G_RunMissile( gentity_t *ent )
 
 				break; // NOTE: the way this whole section was working, it would only get inside of this IF once anyway, might as well break out now
 			}
+
 		}
 	}
 /////////////////////////////////////////////////////////
