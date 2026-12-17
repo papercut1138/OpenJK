@@ -2223,8 +2223,14 @@ static qboolean G_Dismember( gentity_t *ent, vec3_t point,
 	return qtrue;
 }
 
+static int g_lastDamageMOD = MOD_UNKNOWN;
+
 static qboolean G_Dismemberable( gentity_t *self, int hitLoc )
 {
+	if ( g_lastDamageMOD == MOD_EMPLACED )
+	{
+		return qtrue;
+	}
 	if ( self->client->dismembered )
 	{//cannot dismember me right now
 		return qfalse;
@@ -2277,6 +2283,10 @@ static qboolean G_Dismemberable( gentity_t *self, int hitLoc )
 
 static qboolean G_Dismemberable2( gentity_t *self, int hitLoc )
 {
+	if ( g_lastDamageMOD == MOD_EMPLACED )
+	{
+		return qtrue;
+	}
 	if ( self->client->dismembered )
 	{//cannot dismember me right now
 		return qfalse;
@@ -2325,12 +2335,11 @@ qboolean G_DoDismemberment( gentity_t *self, vec3_t point, int mod, int damage, 
 	// dismemberment -- FIXME: should have a check for how long npc has been dead so people can't
 	// continue to dismember a dead body long after it's been dead
 	//NOTE that you can only cut one thing off unless the debug_subdivisions is on
-	if ( force || (( g_dismemberment->integer || g_saberRealisticCombat->integer > 1 ) && mod == MOD_SABER) )
-		
-
+	qboolean emplacedTurret = (qboolean)( mod == MOD_EMPLACED );
+	if ( force || (( g_dismemberment->integer || g_saberRealisticCombat->integer > 1 || emplacedTurret ) && ( mod == MOD_SABER || emplacedTurret )) )
 	{//FIXME: don't do strcmps here
 		if ( G_StandardHumanoid( self )
-			&& (force||g_dismemberProbabilities->value>0.0f||G_Dismemberable2( self, hitLoc )) )
+			&& (emplacedTurret || force || g_dismemberProbabilities->value>0.0f || G_Dismemberable2( self, hitLoc )) )
 		{//either it's a forced dismemberment or we're using probabilities (which are checked before this) or we've done enough damage to this location
 			//FIXME: check the hitLoc and hitDir against the cap tag for the place
 			//where the split will be- if the hit dir is roughly perpendicular to
@@ -2348,7 +2357,7 @@ qboolean G_DoDismemberment( gentity_t *self, vec3_t point, int mod, int damage, 
 						switch( hitLoc )//self->hitLoc
 			{
 			case HL_LEG_RT:
-				if ( force || g_dismemberment->integer > 1 )
+				if ( force || emplacedTurret || g_dismemberment->integer > 1 )
 				{
 					doDismemberment = qtrue;
 					limbBone = "rtibia";
@@ -2365,7 +2374,7 @@ qboolean G_DoDismemberment( gentity_t *self, vec3_t point, int mod, int damage, 
 				}
 				break;
 			case HL_LEG_LT:
-				if ( force || g_dismemberment->integer > 1 )
+				if ( force || emplacedTurret || g_dismemberment->integer > 1 )
 				{
 					doDismemberment = qtrue;
 					limbBone = "ltibia";
@@ -2382,8 +2391,9 @@ qboolean G_DoDismemberment( gentity_t *self, vec3_t point, int mod, int damage, 
 				}
 				break;
 			case HL_WAIST:
-				if ( g_dismemberment->integer > 2 &&
+				if ( (g_dismemberment->integer > 2 || emplacedTurret) &&
 					(!self->s.number||!self->message))
+
 				{
 					doDismemberment = qtrue;
 					limbBone = "pelvis";
