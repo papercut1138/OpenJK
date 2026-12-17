@@ -3160,9 +3160,15 @@ static int G_PickDeathAnim( gentity_t *self, vec3_t point, int damage, int mod, 
 	case BOTH_DEATH20:			//#
 	case BOTH_DEATH21:			//#
 	case BOTH_DEATH22:			//#
-	case BOTH_DEATH23:			//#
+		case BOTH_DEATH23:			//#
 	case BOTH_DEATH24:			//#
 	case BOTH_DEATH25:			//#
+	case BOTH_DEATH26:			//#
+	case BOTH_DEATH27:			//#
+	case BOTH_DEATH28:			//#
+	case BOTH_DEATH29:			//#
+	case BOTH_DEATH30:			//#
+
 	case BOTH_DEATHFORWARD1:		//# First Death in which they get thrown forward
 	case BOTH_DEATHFORWARD2:		//# Second Death in which they get thrown forward
 	case BOTH_DEATHFORWARD3:		//# Second Death in which they get thrown forward
