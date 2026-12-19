@@ -1567,9 +1567,8 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 		}
 		break;
 
-							case WP_STUN_BATON:
-				if ( ent->s.number == 0 && ( alt_fire || ( ent->client && ( ent->client->usercmd.buttons & BUTTON_ALT_ATTACK ) ) ) )
-
+								case WP_STUN_BATON:
+		if ( ent->s.number == 0 && ( alt_fire || ( ent->client && ( ent->client->usercmd.buttons & BUTTON_ALT_ATTACK ) ) ) )
 		{
 			vec3_t		hackStart, hackEnd, hackMins, hackMaxs;
 			trace_t		tr;
@@ -1602,7 +1601,11 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 					{
 						droid->client->playerTeam = TEAM_PLAYER;
 						droid->client->enemyTeam = TEAM_ENEMY;
+						droid->noDamageTeam = TEAM_PLAYER;
 						droid->enemy = NULL;
+						droid->NPC->lastEnemy = NULL;
+						droid->NPC->group = NULL;
+						droid->NPC->enemyCheckDebounceTime = 0;
 						droid->NPC->behaviorState = BS_DEFAULT;
 						droid->NPC->tempBehavior = BS_DEFAULT;
 						droid->health = droid->max_health;
@@ -1614,8 +1617,9 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 				}
 			}
 		}
-				WP_FireStunBaton( ent, alt_fire );
+		WP_FireStunBaton( ent, alt_fire );
 		break;
+
 
 //	case WP_BLASTER_PISTOL:
 	case WP_JAWA:
