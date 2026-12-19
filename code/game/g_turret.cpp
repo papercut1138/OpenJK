@@ -285,8 +285,10 @@ static void turret_aim( gentity_t *self )
 	vec3_t	enemyDir, org, org2;
 	vec3_t	desiredAngles, setAngle;
 	float	diffYaw = 0.0f, diffPitch = 0.0f;
-	float	maxYawSpeed		= ( self->spawnflags & SPF_TURRETG2_TURBO ) ? 30.0f : 14.0f;
-	float	maxPitchSpeed	= ( self->spawnflags & SPF_TURRETG2_TURBO ) ? 15.0f : 3.0f;
+		qboolean isCeiling		= (qboolean)( !( self->spawnflags & 2 ) && !( self->spawnflags & SPF_TURRETG2_TURBO ) );
+	float	maxYawSpeed		= ( self->spawnflags & SPF_TURRETG2_TURBO ) ? 30.0f : ( isCeiling ? 45.0f : 14.0f );
+	float	maxPitchSpeed	= ( self->spawnflags & SPF_TURRETG2_TURBO ) ? 15.0f : ( isCeiling ? 12.0f : 3.0f );
+
 
 	// move our gun base yaw to where we should be at this time....
 	EvaluateTrajectory( &self->s.apos, level.time, self->currentAngles );
