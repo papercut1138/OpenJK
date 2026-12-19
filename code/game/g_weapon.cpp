@@ -1567,7 +1567,7 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 		}
 		break;
 
-																	case WP_STUN_BATON:
+																		case WP_STUN_BATON:
 		if ( ent->s.number == 0 && ( alt_fire || ( ent->client && ( ent->client->usercmd.buttons & BUTTON_ALT_ATTACK ) ) ) )
 		{
 			vec3_t		hackStart, hackEnd, hackMins, hackMaxs;
@@ -1588,14 +1588,15 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 					&& droid->client->NPC_class == CLASS_SENTRY )
 				{
 					droid->count = 999;
-					droid->client->playerTeam = TEAM_FREE;
-					droid->noDamageTeam = TEAM_FREE;
+					droid->client->playerTeam = TEAM_PLAYER;
+					droid->noDamageTeam = TEAM_PLAYER;
 					droid->enemy = NULL;
 				}
 			}
 		}
 		WP_FireStunBaton( ent, alt_fire );
 		break;
+
 
 
 
