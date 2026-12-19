@@ -595,27 +595,9 @@ void NPC_BSSentry_Default( void )
 		NPC->e_UseFunc = useF_sentry_use;
 	}
 
-	if ( NPC->count == 999 )
+	if ( NPC->count == 999 && ( !NPC->enemy || !NPC->enemy->inuse || NPC->enemy->health <= 0 ) )
 	{
-		NPC->flags &= ~FL_SHIELDED;
 		Sentry_AcquireAnyTarget();
-		if ( NPC->enemy && NPC->attackDebounceTime < level.time )
-		{
-			vec3_t dir;
-			VectorSubtract( NPC->enemy->currentOrigin, NPC->currentOrigin, dir );
-			VectorNormalize( dir );
-			vectoangles( dir, NPC->currentAngles );
-			G_PlayEffect( "bryar/muzzle_flash", NPC->currentOrigin, dir );
-			gentity_t *missile = CreateMissile( NPC->currentOrigin, dir, 1600, 10000, NPC );
-			missile->classname = "bryar_proj";
-			missile->s.weapon = WP_BRYAR_PISTOL;
-			missile->dflags = DAMAGE_DEATH_KNOCKBACK;
-			missile->methodOfDeath = MOD_ENERGY;
-			missile->clipmask = MASK_SHOT | CONTENTS_LIGHTSABER;
-			missile->damage = 5;
-			NPC->attackDebounceTime = level.time + 300;
-		}
-		return;
 	}
 
 	if (( NPC->enemy ) && (NPCInfo->localState != LSTATE_WAKEUP))
@@ -632,6 +614,7 @@ void NPC_BSSentry_Default( void )
 		Sentry_Idle();
 	}
 }
+
 
 
 
