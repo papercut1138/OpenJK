@@ -100,6 +100,22 @@ void NPC_Sentry_Pain( gentity_t *self, gentity_t *inflictor, gentity_t *other, c
 {
 	NPC_Pain( self, inflictor, other, point, damage, mod );
 
+	if ( self->count == 999
+		&& ( mod == MOD_BRYAR
+			|| mod == MOD_BRYAR_ALT
+			|| mod == MOD_BLASTER
+			|| mod == MOD_BLASTER_ALT ) )
+	{
+		self->enemy = NULL;
+		self->flags &= ~FL_SHIELDED;
+		self->NPC->burstCount = 0;
+		self->NPC->localState = LSTATE_ACTIVE;
+		TIMER_Set( self, "attackDelay", 0 );
+		NPC_SetAnim( self, SETANIM_BOTH, BOTH_POWERUP1, SETANIM_FLAG_OVERRIDE|SETANIM_FLAG_HOLD );
+		G_SoundOnEnt( self, CHAN_AUTO, "sound/chars/sentry/misc/sentry_shield_open" );
+		return;
+	}
+
 	if ( mod == MOD_DEMP2 || mod == MOD_DEMP2_ALT )
 	{
 		self->NPC->burstCount = 0;
@@ -121,6 +137,7 @@ void NPC_Sentry_Pain( gentity_t *self, gentity_t *inflictor, gentity_t *other, c
 //		self->NPC->localState = LSTATE_WAKEUP;
 //	}
 }
+
 
 /*
 -------------------------
