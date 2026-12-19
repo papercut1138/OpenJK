@@ -1426,11 +1426,11 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 		return;
 		break;
 
-			case WP_BRYAR_PISTOL:
+					case WP_BRYAR_PISTOL:
 	case WP_BLASTER_PISTOL:
 		if ( !alt_fire && ent->s.number == 0 )
 		{
-			G_FireHitscanBlaster( ent, muzzle, forwardVec, BRYAR_PISTOL_DAMAGE, MOD_BRYAR, ent->s.weapon, DAMAGE_DEATH_KNOCKBACK );
+			G_FireHitscanBlaster( ent, muzzle, forwardVec, weaponData[ent->s.weapon].damage, MOD_BRYAR, ent->s.weapon, DAMAGE_DEATH_KNOCKBACK );
 		}
 		else
 		{
@@ -1441,7 +1441,7 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 	case WP_BLASTER:
 		if ( !alt_fire && ent->s.number == 0 )
 		{
-			G_FireHitscanBlaster( ent, muzzle, forwardVec, BLASTER_DAMAGE, MOD_BLASTER, ent->s.weapon, DAMAGE_DEATH_KNOCKBACK );
+			G_FireHitscanBlaster( ent, muzzle, forwardVec, weaponData[ent->s.weapon].damage, MOD_BLASTER, ent->s.weapon, DAMAGE_DEATH_KNOCKBACK );
 		}
 		else
 		{
@@ -1449,19 +1449,6 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 		}
 		break;
 
-
-
-		case WP_BLASTER:
-		if ( alt_fire )
-		{
-			WP_FireBlaster( ent, alt_fire );
-		}
-		else
-		{
-			int blasterDmg = ( ent->s.number == 0 ) ? BLASTER_DAMAGE : BLASTER_NPC_DAMAGE_NORMAL;
-			G_FireHitscanBlaster( ent, muzzle, forwardVec, blasterDmg, MOD_BLASTER, ent->s.weapon, DAMAGE_DEATH_KNOCKBACK );
-		}
-		break;
 
 
 	case WP_TUSKEN_RIFLE:
