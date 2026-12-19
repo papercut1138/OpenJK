@@ -393,38 +393,6 @@ NPC_BSRemote_Default
 */
 static void Remote_AcquireAnyTarget( void )
 {
-	if ( NPC->enemy && ( !NPC->enemy->inuse || NPC->enemy->health <= 0 || NPC->enemy == NPC || NPC->enemy->s.number == 0 || ( NPC->enemy->client && NPC->enemy->client->playerTeam == TEAM_PLAYER ) ) )
-	{
-		NPC->enemy = NULL;
-	}
-	if ( NPC->enemy )
-	{
-		return;
-	}
-	gentity_t *best = NULL;
-	float bestDistSq = 2048.0f * 2048.0f;
-	for ( int i = 1; i != MAX_GENTITIES; i++ )
-	{
-		gentity_t *cand = &g_entities[i];
-		if ( !cand->inuse || cand == NPC || !cand->client || cand->health <= 0 || cand->client->playerTeam != TEAM_ENEMY )
-		{
-			continue;
-		}
-		float d = DistanceSquared( NPC->currentOrigin, cand->currentOrigin );
-		if ( bestDistSq > d )
-		{
-			bestDistSq = d;
-			best = cand;
-		}
-	}
-	if ( best )
-	{
-		G_SetEnemy( NPC, best );
-	}
-}
-
-static void Remote_AcquireAnyTarget( void )
-{
 	if ( NPC->enemy && ( !NPC->enemy->inuse || NPC->enemy->health <= 0 || NPC->enemy == NPC || NPC->enemy->s.number == 0 || NPC->enemy->count == 999 ) )
 	{
 		NPC->enemy = NULL;
@@ -491,5 +459,6 @@ void NPC_BSRemote_Default( void )
 		Remote_Idle();
 	}
 }
+
 
 
