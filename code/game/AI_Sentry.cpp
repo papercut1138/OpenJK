@@ -568,38 +568,6 @@ NPC_BSSentry_Default
 */
 static void Sentry_AcquireAnyTarget( void )
 {
-	if ( NPC->enemy && ( !NPC->enemy->inuse || NPC->enemy->health <= 0 || NPC->enemy == NPC || NPC->enemy->s.number == 0 || ( NPC->enemy->client && NPC->enemy->client->playerTeam == TEAM_PLAYER ) ) )
-	{
-		NPC->enemy = NULL;
-	}
-	if ( NPC->enemy )
-	{
-		return;
-	}
-	gentity_t *best = NULL;
-	float bestDistSq = 2048.0f * 2048.0f;
-	for ( int i = 1; i != MAX_GENTITIES; i++ )
-	{
-		gentity_t *cand = &g_entities[i];
-		if ( !cand->inuse || cand == NPC || !cand->client || cand->health <= 0 || cand->client->playerTeam != TEAM_ENEMY )
-		{
-			continue;
-		}
-		float d = DistanceSquared( NPC->currentOrigin, cand->currentOrigin );
-		if ( bestDistSq > d )
-		{
-			bestDistSq = d;
-			best = cand;
-		}
-	}
-	if ( best )
-	{
-		G_SetEnemy( NPC, best );
-	}
-}
-
-static void Sentry_AcquireAnyTarget( void )
-{
 	if ( NPC->enemy && ( !NPC->enemy->inuse || NPC->enemy->health <= 0 || NPC->enemy == NPC || NPC->enemy->s.number == 0 || NPC->enemy->count == 999 ) )
 	{
 		NPC->enemy = NULL;
@@ -633,5 +601,48 @@ static void Sentry_AcquireAnyTarget( void )
 		G_SetEnemy( NPC, best );
 	}
 }
+
+void NPC_BSSentry_Default( void )
+{
+	if ( NPC->targetname )
+	{
+		NPC->e_UseFunc = useF_sentry_use;
+	}
+
+	if ( NPC->count == 999 )
+	{
+		NPC->flags &= ~FL_SHIELDED;
+		NPCInfo->localState = LSTATE_ATTACKING;
+		Sentry_AcquireAnyTarget();
+		if ( NPC->enemy )
+		{
+			Sentry_MaintainHeight();
+			NPC_FaceEnemy( qtrue );
+			if ( NPC_ClearLOS( NPC->enemy ) && NPC->attackDebounceTime < level.time )
+			{
+				NPCInfo->burstCount = 0;
+				Sentry_Fire();
+			}
+			return;
+		}
+		Sentry_MaintainHeight();
+		return;
+	}
+
+	if (( NPC->enemy ) && (NPCInfo->localState != LSTATE_WAKEUP))
+	{
+		// Don't attack if waking up or if no enemy
+		Sentry_AttackDecision();
+	}
+	else if ( NPCInfo->scriptFlags & SCF_LOOK_FOR_ENEMIES )
+	{
+		NPC_Sentry_Patrol();
+	}
+	else
+	{
+		Sentry_Idle();
+	}
+}
+
 
 
