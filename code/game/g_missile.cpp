@@ -740,7 +740,7 @@ void G_MissileImpact( gentity_t *ent, trace_t *trace, int hitLoc=HL_NONE )
 		}
 	}
 
-	if ( bounce )
+		if ( bounce )
 	{
 		// Check to see if there is a bounce count
 		if ( ent->bounceCount )
@@ -754,7 +754,7 @@ void G_MissileImpact( gentity_t *ent, trace_t *trace, int hitLoc=HL_NONE )
 
 		if ( other->NPC )
 		{
-			G_Damage( other, ent, ent->owner, ent->currentOrigin, ent->s.pos.trDelta, 0, DAMAGE_NO_DAMAGE, MOD_UNKNOWN );
+			G_Damage( other, ent, ent->owner, ent->currentOrigin, ent->s.pos.trDelta, 0, DAMAGE_NO_DAMAGE, ent->methodOfDeath );
 		}
 
 		G_BounceMissile( ent, trace );
@@ -767,6 +767,7 @@ void G_MissileImpact( gentity_t *ent, trace_t *trace, int hitLoc=HL_NONE )
 
 		return;
 	}
+
 
 	// I would glom onto the EF_BOUNCE code section above, but don't feel like risking breaking something else
 	if ( (!other->takedamage && ( ent->s.eFlags&(EF_BOUNCE_SHRAPNEL) ) )
