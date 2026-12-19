@@ -67,7 +67,9 @@ void WP_FireBryarPistol( gentity_t *ent, qboolean alt_fire )
 
 	WP_MissileTargetHint(ent, start, forwardVec);
 
-	gentity_t	*missile = CreateMissile( start, forwardVec, BRYAR_PISTOL_VEL, 10000, ent, alt_fire );
+		float velocity = ( alt_fire && ent->s.number == 0 ) ? BRYAR_PISTOL_VEL * 3 : BRYAR_PISTOL_VEL;
+	gentity_t	*missile = CreateMissile( start, forwardVec, velocity, 10000, ent, alt_fire );
+
 
 	missile->classname = "bryar_proj";
 	if ( ent->s.weapon == WP_BLASTER_PISTOL
