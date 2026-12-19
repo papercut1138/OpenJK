@@ -1182,7 +1182,44 @@ void WP_FireScepter( gentity_t *ent, qboolean alt_fire )
 	*/
 }
 
+void G_FireHitscanBlaster( gentity_t *ent, vec3_t start, vec3_t dir, int damage, int mod, int weapon, int dflags )
+{
+	vec3_t		shotStart, shotDir, end;
+	trace_t		tr;
+	int			hitLoc = HL_NONE;
+	gentity_t	*traceEnt;
+
+	VectorCopy( start, shotStart );
+	WP_TraceSetStart( ent, shotStart, vec3_origin, vec3_origin );
+
+	VectorCopy( dir, shotDir );
+	VectorNormalize( shotDir );
+	VectorMA( shotStart, 8192.0f, shotDir, end );
+
+	gi.trace( &tr, shotStart, NULL, NULL, end, ent->s.number, MASK_SHOT, G2_COLLIDE, 10 );
+
+	hitLoc = G_GetHitLocFromTrace( &tr, mod );
+	traceEnt = &g_entities[tr.entityNum];
+
+	if ( traceEnt->takedamage )
+	{
+		G_Damage( traceEnt, ent, ent, shotDir, tr.endpos, damage, dflags, mod, hitLoc );
+	}
+
+	if ( !( tr.surfaceFlags & SURF_NOIMPACT ) )
+	{
+		gentity_t *tent = G_TempEntity(
+			tr.endpos,
+			( traceEnt->takedamage && traceEnt->client ) ? EV_MISSILE_HIT : EV_MISSILE_MISS );
+		tent->s.weapon = weapon;
+		tent->s.otherEntityNum = traceEnt->s.number;
+		tent->s.eventParm = DirToByte( tr.plane.normal );
+		VectorCopy( tr.plane.normal, tent->pos1 );
+	}
+}
+
 extern Vehicle_t *G_IsRidingVehicle( gentity_t *ent );
+
 //---------------------------------------------------------
 void FireWeapon( gentity_t *ent, qboolean alt_fire )
 //---------------------------------------------------------
@@ -1389,10 +1426,19 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 		return;
 		break;
 
-	case WP_BRYAR_PISTOL:
+		case WP_BRYAR_PISTOL:
 	case WP_BLASTER_PISTOL:
-		WP_FireBryarPistol( ent, alt_fire );
+		if ( alt_fire )
+		{
+			WP_FireBryarPistol( ent, alt_fire );
+		}
+		else
+		{
+			int bryarDmg = ( ent->s.number == 0 ) ? 18 : 12;
+			G_FireHitscanBlaster( ent, muzzle, forwardVec, bryarDmg, MOD_BRYAR, ent->s.weapon, DAMAGE_DEATH_KNOCKBACK );
+		}
 		break;
+
 
 	case WP_BLASTER:
 		WP_FireBlaster( ent, alt_fire );
