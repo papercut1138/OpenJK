@@ -6611,9 +6611,20 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, const
 		//		attackerTeam = TEAM_PLAYER;
 		//	}
 
-						if ( targ != attacker )
+									if ( attacker->client->NPC_class == CLASS_SENTRY
+				&& targ->client->NPC_class == CLASS_SENTRY )
+			{
+				take *= 4;
+			}
+			else if ( attacker->client->NPC_class == CLASS_SENTRY )
+			{
+				take *= 2;
+			}
+
+			if ( targ != attacker )
 			{//any two distinct clients damage each other regardless of team
 				targ->health = targ->health - take;
+
 
 
 				//MCG - Falling should never kill player- only if a trigger_hurt does so.
