@@ -6611,11 +6611,10 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, const
 		//		attackerTeam = TEAM_PLAYER;
 		//	}
 
-			if ( targTeam != attackerTeam
-				|| (targ->s.number < MAX_CLIENTS && targTeam == TEAM_FREE)//evil player hit
-				|| (attacker && attacker->s.number < MAX_CLIENTS && attackerTeam == TEAM_FREE) )//evil player attacked
-			{//on opposite team
+						if ( targ != attacker )
+			{//any two distinct clients damage each other regardless of team
 				targ->health = targ->health - take;
+
 
 				//MCG - Falling should never kill player- only if a trigger_hurt does so.
 				if ( mod == MOD_FALLING && targ->s.number == 0 && targ->health < 1 )
