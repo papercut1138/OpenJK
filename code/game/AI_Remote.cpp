@@ -414,28 +414,6 @@ static void Remote_AcquireAnyTarget( void )
 
 void NPC_BSRemote_Default( void )
 {
-	if ( NPC->count == 999 )
-	{
-		Remote_AcquireAnyTarget();
-		if ( NPC->enemy && NPC->attackDebounceTime < level.time )
-		{
-			vec3_t dir;
-			VectorSubtract( NPC->enemy->currentOrigin, NPC->currentOrigin, dir );
-			VectorNormalize( dir );
-			vectoangles( dir, NPC->currentAngles );
-			G_PlayEffect( "bryar/muzzle_flash", NPC->currentOrigin, dir );
-			gentity_t *missile = CreateMissile( NPC->currentOrigin, dir, 1000, 10000, NPC );
-			missile->classname = "briar";
-			missile->s.weapon = WP_BRYAR_PISTOL;
-			missile->damage = 10;
-			missile->dflags = DAMAGE_DEATH_KNOCKBACK;
-			missile->methodOfDeath = MOD_ENERGY;
-			missile->clipmask = MASK_SHOT | CONTENTS_LIGHTSABER;
-			NPC->attackDebounceTime = level.time + 300;
-		}
-		return;
-	}
-
 	if ( NPC->enemy )
 	{
 		Remote_Attack();
@@ -449,6 +427,7 @@ void NPC_BSRemote_Default( void )
 		Remote_Idle();
 	}
 }
+
 
 
 
