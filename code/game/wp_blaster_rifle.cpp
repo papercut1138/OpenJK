@@ -129,8 +129,9 @@ void WP_FireBlaster( gentity_t *ent, qboolean alt_fire )
 		if ( alt_fire )
 		{
 			// add some slop to the alt-fire direction
-			angs[PITCH] += Q_flrand(-1.0f, 1.0f) * BLASTER_ALT_SPREAD;
-			angs[YAW]	+= Q_flrand(-1.0f, 1.0f) * BLASTER_ALT_SPREAD;
+			float spreadScale = ( ent->s.number == 0 ) ? 0.25f : 1.0f;
+			angs[PITCH] += Q_flrand(-1.0f, 1.0f) * BLASTER_ALT_SPREAD * spreadScale;
+			angs[YAW]	+= Q_flrand(-1.0f, 1.0f) * BLASTER_ALT_SPREAD * spreadScale;
 		}
 		else
 		{
