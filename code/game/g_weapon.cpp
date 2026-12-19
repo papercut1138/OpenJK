@@ -1568,7 +1568,8 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 		break;
 
 							case WP_STUN_BATON:
-		if ( ent->s.number == 0 && ( alt_fire || ( ent->client && ( ent->client->pers.cmd.buttons & BUTTON_ALT_ATTACK ) ) ) )
+				if ( ent->s.number == 0 && ( alt_fire || ( ent->client && ( ent->client->usercmd.buttons & BUTTON_ALT_ATTACK ) ) ) )
+
 		{
 			vec3_t		hackStart, hackEnd, hackMins, hackMaxs;
 			trace_t		tr;
@@ -1613,22 +1614,12 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 				}
 			}
 		}
-		WP_FireStunBaton( ent, alt_fire );
+				WP_FireStunBaton( ent, alt_fire );
 		break;
-
-
-
-
-
-				}
-			}
-		}
-		WP_FireStunBaton( ent, alt_fire );
-		break;
-
 
 //	case WP_BLASTER_PISTOL:
 	case WP_JAWA:
+
 		WP_FireBryarPistol( ent, qfalse ); // never an alt-fire?
 		break;
 
