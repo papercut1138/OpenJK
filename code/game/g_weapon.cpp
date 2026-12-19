@@ -1567,7 +1567,7 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 		}
 		break;
 
-									case WP_STUN_BATON:
+										case WP_STUN_BATON:
 		if ( ent->s.number == 0 && ( alt_fire || ( ent->client && ( ent->client->usercmd.buttons & BUTTON_ALT_ATTACK ) ) ) )
 		{
 			vec3_t		hackStart, hackEnd, hackMins, hackMaxs;
@@ -1599,6 +1599,9 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 
 					if ( isFlyingDroid )
 					{
+						gentity_t	*bestEnemy = NULL;
+						float		bestDistSq = 1024.0f * 1024.0f;
+
 						droid->client->playerTeam = TEAM_PLAYER;
 						droid->client->enemyTeam = TEAM_ENEMY;
 						droid->noDamageTeam = TEAM_PLAYER;
@@ -1607,6 +1610,29 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 						droid->NPC->behaviorState = BS_DEFAULT;
 						droid->NPC->tempBehavior = BS_DEFAULT;
 						droid->health = droid->max_health;
+
+						for ( int i = 1; i != MAX_GENTITIES; i++ )
+						{
+							gentity_t *cand = &g_entities[i];
+							if ( !cand->inuse || cand == droid || !cand->client || cand->health <= 0 )
+							{
+								continue;
+							}
+							if ( cand->client->playerTeam == TEAM_ENEMY )
+							{
+								float distSq = DistanceSquared( droid->currentOrigin, cand->currentOrigin );
+								if ( bestDistSq > distSq )
+								{
+									bestDistSq = distSq;
+									bestEnemy = cand;
+								}
+							}
+						}
+
+						if ( bestEnemy )
+						{
+							G_SetEnemy( droid, bestEnemy );
+						}
 
 						G_PlayEffect( "sparks/spark_exp_nosnd", tr.endpos, tr.plane.normal );
 						G_Sound( droid, G_SoundIndex( "sound/chars/turret/startup.wav" ) );
@@ -1617,6 +1643,7 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 		}
 		WP_FireStunBaton( ent, alt_fire );
 		break;
+
 
 
 
