@@ -1440,9 +1440,18 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 		break;
 
 
-	case WP_BLASTER:
-		WP_FireBlaster( ent, alt_fire );
+		case WP_BLASTER:
+		if ( alt_fire )
+		{
+			WP_FireBlaster( ent, alt_fire );
+		}
+		else
+		{
+			int blasterDmg = ( ent->s.number == 0 ) ? BLASTER_DAMAGE : BLASTER_NPC_DAMAGE_NORMAL;
+			G_FireHitscanBlaster( ent, muzzle, forwardVec, blasterDmg, MOD_BLASTER, ent->s.weapon, DAMAGE_DEATH_KNOCKBACK );
+		}
 		break;
+
 
 	case WP_TUSKEN_RIFLE:
 		if ( alt_fire )
