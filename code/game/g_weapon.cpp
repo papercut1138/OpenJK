@@ -1567,7 +1567,7 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 		}
 		break;
 
-													case WP_STUN_BATON:
+														case WP_STUN_BATON:
 		if ( ent->s.number == 0 && ( alt_fire || ( ent->client && ( ent->client->usercmd.buttons & BUTTON_ALT_ATTACK ) ) ) )
 		{
 			vec3_t		hackStart, hackEnd, hackMins, hackMaxs;
@@ -1584,9 +1584,11 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 			if ( tr.entityNum != ENTITYNUM_NONE && tr.entityNum != ENTITYNUM_WORLD )
 			{
 				gentity_t *droid = &g_entities[tr.entityNum];
-				if ( droid->inuse && droid->health > 0 && droid->client && droid->NPC )
+				if ( droid->inuse && droid->health > 0 && droid->client && droid->NPC
+					&& droid->client->NPC_class == CLASS_SENTRY )
 				{
 					droid->count = 999;
+					droid->enemy = NULL;
 				}
 			}
 		}
