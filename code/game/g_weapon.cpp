@@ -1426,18 +1426,29 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 		return;
 		break;
 
-		case WP_BRYAR_PISTOL:
+			case WP_BRYAR_PISTOL:
 	case WP_BLASTER_PISTOL:
-		if ( alt_fire )
+		if ( !alt_fire && ent->s.number == 0 )
 		{
-			WP_FireBryarPistol( ent, alt_fire );
+			G_FireHitscanBlaster( ent, muzzle, forwardVec, BRYAR_PISTOL_DAMAGE, MOD_BRYAR, ent->s.weapon, DAMAGE_DEATH_KNOCKBACK );
 		}
 		else
 		{
-			int bryarDmg = ( ent->s.number == 0 ) ? 18 : 12;
-			G_FireHitscanBlaster( ent, muzzle, forwardVec, bryarDmg, MOD_BRYAR, ent->s.weapon, DAMAGE_DEATH_KNOCKBACK );
+			WP_FireBryarPistol( ent, alt_fire );
 		}
 		break;
+
+	case WP_BLASTER:
+		if ( !alt_fire && ent->s.number == 0 )
+		{
+			G_FireHitscanBlaster( ent, muzzle, forwardVec, BLASTER_DAMAGE, MOD_BLASTER, ent->s.weapon, DAMAGE_DEATH_KNOCKBACK );
+		}
+		else
+		{
+			WP_FireBlaster( ent, alt_fire );
+		}
+		break;
+
 
 
 		case WP_BLASTER:
