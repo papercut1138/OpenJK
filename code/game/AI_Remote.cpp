@@ -391,8 +391,56 @@ void Remote_Patrol( void )
 NPC_BSRemote_Default
 -------------------------
 */
+static void Remote_AcquireAnyTarget( void )
+{
+	if ( NPC->enemy && ( !NPC->enemy->inuse || NPC->enemy->health <= 0 || NPC->enemy == NPC || NPC->enemy->s.number == 0 || ( NPC->enemy->client && NPC->enemy->client->playerTeam == TEAM_PLAYER ) ) )
+	{
+		NPC->enemy = NULL;
+	}
+	if ( NPC->enemy )
+	{
+		return;
+	}
+	gentity_t *best = NULL;
+	float bestDistSq = 2048.0f * 2048.0f;
+	for ( int i = 1; i != MAX_GENTITIES; i++ )
+	{
+		gentity_t *cand = &g_entities[i];
+		if ( !cand->inuse || cand == NPC || !cand->client || cand->health <= 0 || cand->client->playerTeam != TEAM_ENEMY )
+		{
+			continue;
+		}
+		float d = DistanceSquared( NPC->currentOrigin, cand->currentOrigin );
+		if ( bestDistSq > d )
+		{
+			bestDistSq = d;
+			best = cand;
+		}
+	}
+	if ( best )
+	{
+		G_SetEnemy( NPC, best );
+	}
+}
+
 void NPC_BSRemote_Default( void )
 {
+	if ( NPC->count == 999 )
+	{
+		Remote_AcquireAnyTarget();
+		if ( NPC->enemy )
+		{
+			Remote_MaintainHeight();
+			float distance = (float)DistanceHorizontalSquared( NPC->currentOrigin, NPC->enemy->currentOrigin );
+			qboolean visible = NPC_ClearLOS( NPC->enemy );
+			float idealDist = MIN_DISTANCE_SQR + ( MIN_DISTANCE_SQR * Q_flrand( 0, 1 ) );
+			qboolean advance = (qboolean)( distance > idealDist * 1.25f );
+			qboolean retreat = (qboolean)( distance < idealDist * 0.75f );
+			Remote_Ranged( visible, advance, retreat );
+			return;
+		}
+	}
+
 	if ( NPC->enemy )
 	{
 		Remote_Attack();
@@ -406,3 +454,4 @@ void NPC_BSRemote_Default( void )
 		Remote_Idle();
 	}
 }
+
