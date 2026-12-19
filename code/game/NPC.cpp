@@ -1972,14 +1972,20 @@ void NPC_RunBehavior( int team, int bState )
 		G_CheckCharmed( NPC );
 		return;
 	}
-	else if ( NPC->client->ps.weapon == WP_NOGHRI_STICK )
+		else if ( NPC->client->ps.weapon == WP_NOGHRI_STICK )
 	{
 		NPC_BehaviorSet_Stormtrooper( bState );
 		G_CheckCharmed( NPC );
 	}
+	else if ( NPC->client->NPC_class == CLASS_SENTRY )
+	{
+		NPC_BehaviorSet_Sentry( bState );
+		return;
+	}
 	else
 	{
 		switch( team )
+
 		{
 
 	//	case TEAM_SCAVENGERS:
