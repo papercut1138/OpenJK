@@ -566,11 +566,58 @@ void NPC_Sentry_Patrol( void )
 NPC_BSSentry_Default
 -------------------------
 */
+static void Sentry_AcquireAnyTarget( void )
+{
+	if ( NPC->enemy && ( !NPC->enemy->inuse || NPC->enemy->health <= 0 || NPC->enemy == NPC || NPC->enemy->s.number == 0 || ( NPC->enemy->client && NPC->enemy->client->playerTeam == TEAM_PLAYER ) ) )
+	{
+		NPC->enemy = NULL;
+	}
+	if ( NPC->enemy )
+	{
+		return;
+	}
+	gentity_t *best = NULL;
+	float bestDistSq = 2048.0f * 2048.0f;
+	for ( int i = 1; i != MAX_GENTITIES; i++ )
+	{
+		gentity_t *cand = &g_entities[i];
+		if ( !cand->inuse || cand == NPC || !cand->client || cand->health <= 0 || cand->client->playerTeam != TEAM_ENEMY )
+		{
+			continue;
+		}
+		float d = DistanceSquared( NPC->currentOrigin, cand->currentOrigin );
+		if ( bestDistSq > d )
+		{
+			bestDistSq = d;
+			best = cand;
+		}
+	}
+	if ( best )
+	{
+		G_SetEnemy( NPC, best );
+	}
+}
+
 void NPC_BSSentry_Default( void )
 {
 	if ( NPC->targetname )
 	{
 		NPC->e_UseFunc = useF_sentry_use;
+	}
+
+	if ( NPC->count == 999 )
+	{
+		Sentry_AcquireAnyTarget();
+		if ( NPC->enemy )
+		{
+			Sentry_MaintainHeight();
+			float distance = (float)DistanceHorizontalSquared( NPC->currentOrigin, NPC->enemy->currentOrigin );
+			qboolean visible = NPC_ClearLOS( NPC->enemy );
+			qboolean advance = (qboolean)( distance > MIN_DISTANCE_SQR );
+			NPC_FaceEnemy( qtrue );
+			Sentry_RangedAttack( visible, advance );
+			return;
+		}
 	}
 
 	if (( NPC->enemy ) && (NPCInfo->localState != LSTATE_WAKEUP))
@@ -587,3 +634,4 @@ void NPC_BSSentry_Default( void )
 		Sentry_Idle();
 	}
 }
+
