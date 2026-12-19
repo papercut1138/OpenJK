@@ -494,12 +494,13 @@ void Sentry_AttackDecision( void )
 		return;
 	}
 
-	// If we don't have an enemy, just idle
-	if ( NPC_CheckEnemyExt() == qfalse )
+		// If we don't have an enemy, just idle
+	if ( NPC->count != 999 && NPC_CheckEnemyExt() == qfalse )
 	{
 		Sentry_Idle();
 		return;
 	}
+
 
 	// Rate our distance to the target and visibilty
 	float		distance	= (int) DistanceHorizontalSquared( NPC->currentOrigin, NPC->enemy->currentOrigin );
