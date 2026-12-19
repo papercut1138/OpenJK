@@ -1567,7 +1567,7 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 		}
 		break;
 
-																case WP_STUN_BATON:
+																	case WP_STUN_BATON:
 		if ( ent->s.number == 0 && ( alt_fire || ( ent->client && ( ent->client->usercmd.buttons & BUTTON_ALT_ATTACK ) ) ) )
 		{
 			vec3_t		hackStart, hackEnd, hackMins, hackMaxs;
@@ -1575,9 +1575,9 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 
 			VectorCopy( muzzle, hackStart );
 			WP_TraceSetStart( ent, hackStart, vec3_origin, vec3_origin );
-			VectorMA( hackStart, 96.0f, forwardVec, hackEnd );
-			VectorSet( hackMins, -8.0f, -8.0f, -8.0f );
-			VectorSet( hackMaxs, 8.0f, 8.0f, 8.0f );
+			VectorMA( hackStart, 160.0f, forwardVec, hackEnd );
+			VectorSet( hackMins, -24.0f, -24.0f, -24.0f );
+			VectorSet( hackMaxs, 24.0f, 24.0f, 24.0f );
 
 			gi.trace( &tr, hackStart, hackMins, hackMaxs, hackEnd, ent->s.number, MASK_SHOT, (EG2_Collision)0, 0 );
 
@@ -1596,6 +1596,7 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 		}
 		WP_FireStunBaton( ent, alt_fire );
 		break;
+
 
 
 
