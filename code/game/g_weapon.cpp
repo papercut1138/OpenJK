@@ -1567,9 +1567,8 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 		}
 		break;
 
-			case WP_STUN_BATON:
-				if ( ent->s.number == 0 && ( alt_fire || ( ent->client && ( ent->client->usercmd.buttons & BUTTON_ALT_ATTACK ) ) ) )
-
+				case WP_STUN_BATON:
+		if ( ent->s.number == 0 && ( alt_fire || ( ent->client && ( ent->client->usercmd.buttons & BUTTON_ALT_ATTACK ) ) ) )
 		{
 			vec3_t		hackStart, hackEnd, hackMins, hackMaxs;
 			trace_t		tr;
@@ -1587,10 +1586,13 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 				gentity_t *droid = &g_entities[tr.entityNum];
 				if ( droid->inuse && droid->health > 0 && droid->client && droid->NPC )
 				{
-					if ( droid->client->NPC_class == CLASS_REMOTE
+					qboolean isFlyingDroid = (qboolean)(
+						droid->client->NPC_class == CLASS_REMOTE
 						|| droid->client->NPC_class == CLASS_PROBE
-						|| droid->client->NPC_class == CLASS_INTERROGATOR
-						|| droid->client->NPC_class == CLASS_SEEKER )
+						|| droid->client->NPC_class == CLASS_SEEKER
+						|| ( droid->classname && !Q_stricmp( droid->classname, "NPC_interrogator" ) ) );
+
+					if ( isFlyingDroid )
 					{
 						droid->client->playerTeam = TEAM_PLAYER;
 						droid->client->enemyTeam = TEAM_ENEMY;
@@ -1601,15 +1603,14 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 
 						G_PlayEffect( "sparks/spark_exp_nosnd", tr.endpos, tr.plane.normal );
 						G_Sound( droid, G_SoundIndex( "sound/chars/turret/startup.wav" ) );
-						gi.Printf( "Hacked droid (%s, class %d)\n", droid->classname ? droid->classname : "none", droid->client->NPC_class );
 						break;
 					}
-					gi.Printf( "Stun M2 hit non-hackable NPC: %s (class %d)\n", droid->classname ? droid->classname : "none", droid->client->NPC_class );
 				}
 			}
 		}
 		WP_FireStunBaton( ent, alt_fire );
 		break;
+
 
 				}
 			}
