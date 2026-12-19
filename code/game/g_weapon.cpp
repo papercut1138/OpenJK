@@ -1567,7 +1567,7 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 		}
 		break;
 
-										case WP_STUN_BATON:
+											case WP_STUN_BATON:
 		if ( ent->s.number == 0 && ( alt_fire || ( ent->client && ( ent->client->usercmd.buttons & BUTTON_ALT_ATTACK ) ) ) )
 		{
 			vec3_t		hackStart, hackEnd, hackMins, hackMaxs;
@@ -1597,47 +1597,43 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 							|| !Q_stricmp( droid->NPC_type, "sentry" )
 							|| !Q_stricmp( droid->NPC_type, "interrogator" ) ) ) );
 
-										if ( isFlyingDroid )
+					if ( isFlyingDroid )
 					{
-						gentity_t	*bestEnemy = NULL;
+						gentity_t	*bestTarget = NULL;
 						float		bestDistSq = 1024.0f * 1024.0f;
 
-						droid->client->playerTeam = TEAM_PLAYER;
-						droid->client->enemyTeam = TEAM_ENEMY;
-						droid->noDamageTeam = TEAM_PLAYER;
+						droid->client->playerTeam = TEAM_FREE;
+						droid->client->enemyTeam = TEAM_FREE;
+						droid->noDamageTeam = TEAM_FREE;
 						droid->enemy = NULL;
 						droid->lastEnemy = NULL;
-						droid->NPC->behaviorState = BS_HUNT_AND_KILL;
-						droid->NPC->tempBehavior = BS_HUNT_AND_KILL;
-						droid->health = droid->max_health;
 
-						for ( int i = 1; i != MAX_GENTITIES; i++ )
+						for ( int i = 0; i != MAX_GENTITIES; i++ )
 						{
 							gentity_t *cand = &g_entities[i];
 							if ( !cand->inuse || cand == droid || !cand->client || cand->health <= 0 )
 							{
 								continue;
 							}
-							if ( cand->client->playerTeam == TEAM_ENEMY )
+							float distSq = DistanceSquared( droid->currentOrigin, cand->currentOrigin );
+							if ( bestDistSq > distSq )
 							{
-								float distSq = DistanceSquared( droid->currentOrigin, cand->currentOrigin );
-								if ( bestDistSq > distSq )
-								{
-									bestDistSq = distSq;
-									bestEnemy = cand;
-								}
+								bestDistSq = distSq;
+								bestTarget = cand;
 							}
 						}
 
-						if ( bestEnemy )
+						if ( bestTarget )
 						{
-							G_SetEnemy( droid, bestEnemy );
+							G_SetEnemy( droid, bestTarget );
 						}
-
-						G_PlayEffect( "sparks/spark_exp_nosnd", tr.endpos, tr.plane.normal );
-						G_Sound( droid, G_SoundIndex( "sound/chars/turret/startup.wav" ) );
-						break;
 					}
+				}
+			}
+		}
+		WP_FireStunBaton( ent, alt_fire );
+		break;
+
 
 
 
