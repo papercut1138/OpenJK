@@ -1597,7 +1597,7 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 							|| !Q_stricmp( droid->NPC_type, "sentry" )
 							|| !Q_stricmp( droid->NPC_type, "interrogator" ) ) ) );
 
-					if ( isFlyingDroid )
+										if ( isFlyingDroid )
 					{
 						gentity_t	*bestEnemy = NULL;
 						float		bestDistSq = 1024.0f * 1024.0f;
@@ -1607,8 +1607,8 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 						droid->noDamageTeam = TEAM_PLAYER;
 						droid->enemy = NULL;
 						droid->lastEnemy = NULL;
-						droid->NPC->behaviorState = BS_DEFAULT;
-						droid->NPC->tempBehavior = BS_DEFAULT;
+						droid->NPC->behaviorState = BS_HUNT_AND_KILL;
+						droid->NPC->tempBehavior = BS_HUNT_AND_KILL;
 						droid->health = droid->max_health;
 
 						for ( int i = 1; i != MAX_GENTITIES; i++ )
@@ -1638,11 +1638,7 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 						G_Sound( droid, G_SoundIndex( "sound/chars/turret/startup.wav" ) );
 						break;
 					}
-				}
-			}
-		}
-		WP_FireStunBaton( ent, alt_fire );
-		break;
+
 
 
 
