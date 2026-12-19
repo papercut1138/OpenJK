@@ -1567,34 +1567,49 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 		}
 		break;
 
-		case WP_STUN_BATON:
+			case WP_STUN_BATON:
 		if ( alt_fire && ent->s.number == 0 )
 		{
-			vec3_t		hackStart, hackEnd;
+			vec3_t		hackStart, hackEnd, hackMins, hackMaxs;
 			trace_t		tr;
 
 			VectorCopy( muzzle, hackStart );
 			WP_TraceSetStart( ent, hackStart, vec3_origin, vec3_origin );
-			VectorMA( hackStart, 256.0f, forwardVec, hackEnd );
+			VectorMA( hackStart, 96.0f, forwardVec, hackEnd );
+			VectorSet( hackMins, -8.0f, -8.0f, -8.0f );
+			VectorSet( hackMaxs, 8.0f, 8.0f, 8.0f );
 
-			gi.trace( &tr, hackStart, NULL, NULL, hackEnd, ent->s.number, MASK_SHOT, (EG2_Collision)0, 0 );
+			gi.trace( &tr, hackStart, hackMins, hackMaxs, hackEnd, ent->s.number, MASK_SHOT, (EG2_Collision)0, 0 );
 
 			if ( tr.entityNum != ENTITYNUM_NONE && tr.entityNum != ENTITYNUM_WORLD )
 			{
 				gentity_t *droid = &g_entities[tr.entityNum];
-				if ( droid->inuse && droid->health > 0 && droid->client && droid->NPC
-					&& ( droid->client->NPC_class == CLASS_REMOTE || droid->client->NPC_class == CLASS_PROBE ) )
+				if ( droid->inuse && droid->health > 0 && droid->client && droid->NPC )
 				{
-					droid->client->playerTeam = TEAM_PLAYER;
-					droid->client->enemyTeam = TEAM_ENEMY;
-					droid->enemy = NULL;
-					droid->NPC->behaviorState = BS_DEFAULT;
-					droid->NPC->tempBehavior = BS_DEFAULT;
-					droid->health = droid->max_health;
+					if ( droid->client->NPC_class == CLASS_REMOTE
+						|| droid->client->NPC_class == CLASS_PROBE
+						|| droid->client->NPC_class == CLASS_INTERROGATOR
+						|| droid->client->NPC_class == CLASS_SEEKER )
+					{
+						droid->client->playerTeam = TEAM_PLAYER;
+						droid->client->enemyTeam = TEAM_ENEMY;
+						droid->enemy = NULL;
+						droid->NPC->behaviorState = BS_DEFAULT;
+						droid->NPC->tempBehavior = BS_DEFAULT;
+						droid->health = droid->max_health;
 
-					G_PlayEffect( "sparks/spark_exp_nosnd", tr.endpos, tr.plane.normal );
-					G_Sound( droid, G_SoundIndex( "sound/chars/turret/startup.wav" ) );
-					break;
+						G_PlayEffect( "sparks/spark_exp_nosnd", tr.endpos, tr.plane.normal );
+						G_Sound( droid, G_SoundIndex( "sound/chars/turret/startup.wav" ) );
+						gi.Printf( "Hacked droid (%s, class %d)\n", droid->classname ? droid->classname : "none", droid->client->NPC_class );
+						break;
+					}
+					gi.Printf( "Stun M2 hit non-hackable NPC: %s (class %d)\n", droid->classname ? droid->classname : "none", droid->client->NPC_class );
+				}
+			}
+		}
+		WP_FireStunBaton( ent, alt_fire );
+		break;
+
 				}
 			}
 		}
