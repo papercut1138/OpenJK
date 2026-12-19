@@ -1567,7 +1567,7 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 		}
 		break;
 
-												case WP_STUN_BATON:
+													case WP_STUN_BATON:
 		if ( ent->s.number == 0 && ( alt_fire || ( ent->client && ( ent->client->usercmd.buttons & BUTTON_ALT_ATTACK ) ) ) )
 		{
 			vec3_t		hackStart, hackEnd, hackMins, hackMaxs;
@@ -1586,31 +1586,13 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 				gentity_t *droid = &g_entities[tr.entityNum];
 				if ( droid->inuse && droid->health > 0 && droid->client && droid->NPC )
 				{
-					qboolean isFlyingDroid = (qboolean)(
-						droid->client->NPC_class == CLASS_REMOTE
-						|| droid->client->NPC_class == CLASS_PROBE
-						|| ( droid->NPC_type && (
-							!Q_stricmp( droid->NPC_type, "remote" )
-							|| !Q_stricmp( droid->NPC_type, "remote_sp" )
-							|| !Q_stricmp( droid->NPC_type, "probe" )
-							|| !Q_stricmp( droid->NPC_type, "seeker" )
-							|| !Q_stricmp( droid->NPC_type, "sentry" )
-							|| !Q_stricmp( droid->NPC_type, "interrogator" ) ) ) );
-
-					if ( isFlyingDroid )
-					{
-						droid->count = 999;
-						droid->client->playerTeam = TEAM_PLAYER;
-						droid->client->enemyTeam = TEAM_ENEMY;
-						droid->noDamageTeam = TEAM_PLAYER;
-						droid->enemy = NULL;
-						droid->lastEnemy = NULL;
-					}
+					droid->count = 999;
 				}
 			}
 		}
 		WP_FireStunBaton( ent, alt_fire );
 		break;
+
 
 
 
