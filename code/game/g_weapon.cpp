@@ -1567,7 +1567,7 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 		}
 		break;
 
-					case WP_STUN_BATON:
+						case WP_STUN_BATON:
 		if ( ent->s.number == 0 && ( alt_fire || ( ent->client && ( ent->client->usercmd.buttons & BUTTON_ALT_ATTACK ) ) ) )
 		{
 			vec3_t		hackStart, hackEnd, hackMins, hackMaxs;
@@ -1610,6 +1610,7 @@ void FireWeapon( gentity_t *ent, qboolean alt_fire )
 		}
 		WP_FireStunBaton( ent, alt_fire );
 		break;
+
 
 
 
