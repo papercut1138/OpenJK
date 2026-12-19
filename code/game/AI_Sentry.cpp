@@ -571,10 +571,14 @@ static void Sentry_AcquireAnyTarget( void )
 {
 	gentity_t *best = NULL;
 	float bestDistSq = 2048.0f * 2048.0f;
-	for ( int i = 0; i != MAX_GENTITIES; i++ )
+	for ( int i = 1; i != MAX_GENTITIES; i++ )
 	{
 		gentity_t *cand = &g_entities[i];
 		if ( !cand->inuse || cand == NPC || !cand->client || cand->health <= 0 )
+		{
+			continue;
+		}
+		if ( cand->count == 999 || cand->client->playerTeam == TEAM_PLAYER )
 		{
 			continue;
 		}
@@ -595,7 +599,13 @@ void NPC_BSSentry_Default( void )
 		NPC->e_UseFunc = useF_sentry_use;
 	}
 
-	if ( NPC->count == 999 && ( !NPC->enemy || !NPC->enemy->inuse || NPC->enemy->health <= 0 ) )
+	if ( NPC->count == 999
+		&& ( !NPC->enemy
+			|| !NPC->enemy->inuse
+			|| NPC->enemy->health <= 0
+			|| NPC->enemy->s.number == 0
+			|| NPC->enemy->count == 999
+			|| ( NPC->enemy->client && NPC->enemy->client->playerTeam == TEAM_PLAYER ) ) )
 	{
 		Sentry_AcquireAnyTarget();
 	}
@@ -614,6 +624,7 @@ void NPC_BSSentry_Default( void )
 		Sentry_Idle();
 	}
 }
+
 
 
 
