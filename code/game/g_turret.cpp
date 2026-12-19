@@ -523,8 +523,9 @@ static qboolean turret_find_enemies( gentity_t *self )
 					// We haven't fired or acquired an enemy in the last 2 seconds-start-up sound
 					G_Sound( self, G_SoundIndex( "sound/chars/turret/startup.wav" ));
 
-					// Wind up turrets for a bit
-					self->attackDebounceTime = level.time + 1400;
+										// Wind up turrets for a bit
+					self->attackDebounceTime = level.time + ( !( self->spawnflags & 2 ) ? 150 : 1400 );
+
 				}
 
 				bestTarget = target;
