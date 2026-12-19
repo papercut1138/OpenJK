@@ -393,24 +393,12 @@ NPC_BSRemote_Default
 */
 static void Remote_AcquireAnyTarget( void )
 {
-	if ( NPC->enemy && ( !NPC->enemy->inuse || NPC->enemy->health <= 0 || NPC->enemy == NPC || NPC->enemy->s.number == 0 || NPC->enemy->count == 999 ) )
-	{
-		NPC->enemy = NULL;
-	}
-	if ( NPC->enemy )
-	{
-		return;
-	}
 	gentity_t *best = NULL;
 	float bestDistSq = 2048.0f * 2048.0f;
-	for ( int i = 1; i != MAX_GENTITIES; i++ )
+	for ( int i = 0; i != MAX_GENTITIES; i++ )
 	{
 		gentity_t *cand = &g_entities[i];
-		if ( !cand->inuse || cand == NPC || !cand->client || cand->health <= 0 || cand->count == 999 )
-		{
-			continue;
-		}
-		if ( cand->client->playerTeam == TEAM_PLAYER )
+		if ( !cand->inuse || cand == NPC || !cand->client || cand->health <= 0 )
 		{
 			continue;
 		}
@@ -421,10 +409,7 @@ static void Remote_AcquireAnyTarget( void )
 			best = cand;
 		}
 	}
-	if ( best )
-	{
-		G_SetEnemy( NPC, best );
-	}
+	NPC->enemy = best;
 }
 
 void NPC_BSRemote_Default( void )
@@ -432,17 +417,22 @@ void NPC_BSRemote_Default( void )
 	if ( NPC->count == 999 )
 	{
 		Remote_AcquireAnyTarget();
-		if ( NPC->enemy )
+		if ( NPC->enemy && NPC->attackDebounceTime < level.time )
 		{
-			Remote_MaintainHeight();
-			if ( NPC_ClearLOS( NPC->enemy ) && TIMER_Done( NPC, "attackDelay" ) )
-			{
-				TIMER_Set( NPC, "attackDelay", Q_irand( 350, 900 ) );
-				Remote_Fire();
-			}
-			return;
+			vec3_t dir;
+			VectorSubtract( NPC->enemy->currentOrigin, NPC->currentOrigin, dir );
+			VectorNormalize( dir );
+			vectoangles( dir, NPC->currentAngles );
+			G_PlayEffect( "bryar/muzzle_flash", NPC->currentOrigin, dir );
+			gentity_t *missile = CreateMissile( NPC->currentOrigin, dir, 1000, 10000, NPC );
+			missile->classname = "briar";
+			missile->s.weapon = WP_BRYAR_PISTOL;
+			missile->damage = 10;
+			missile->dflags = DAMAGE_DEATH_KNOCKBACK;
+			missile->methodOfDeath = MOD_ENERGY;
+			missile->clipmask = MASK_SHOT | CONTENTS_LIGHTSABER;
+			NPC->attackDebounceTime = level.time + 300;
 		}
-		Remote_MaintainHeight();
 		return;
 	}
 
@@ -459,6 +449,7 @@ void NPC_BSRemote_Default( void )
 		Remote_Idle();
 	}
 }
+
 
 
 
