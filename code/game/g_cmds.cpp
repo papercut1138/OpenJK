@@ -1376,13 +1376,87 @@ void ClientCommand( int clientNum ) {
 
 	cmd = gi.argv(0);
 
-	if (Q_stricmp (cmd, "spawn") == 0)
+		if (Q_stricmp (cmd, "spawn") == 0)
 	{
 		Cmd_Spawn( ent );
 		return;
 	}
 
+	if ( !Q_stricmp( cmd, "allygod" ) )
+	{
+		extern qboolean g_allyGod;
+		g_allyGod = (qboolean)!g_allyGod;
+
+		for ( int i = 1; i != MAX_GENTITIES; i++ )
+		{
+			gentity_t *npc = &g_entities[i];
+			if ( !npc->inuse || !npc->NPC || !npc->client || npc->health <= 0 )
+			{
+				continue;
+			}
+			if ( npc->client->playerTeam == TEAM_PLAYER )
+			{
+				if ( g_allyGod )
+				{
+					npc->flags |= FL_GODMODE;
+				}
+				else
+				{
+					npc->flags &= ~FL_GODMODE;
+				}
+			}
+		}
+		return;
+	}
+
+	if ( !Q_stricmp( cmd, "resurrect" ) )
+	{
+		vec3_t	start, forward, end, mins, maxs;
+		trace_t	tr;
+
+		AngleVectors( ent->client->ps.viewangles, forward, NULL, NULL );
+		VectorCopy( ent->client->renderInfo.eyePoint, start );
+		VectorMA( start, 1024.0f, forward, end );
+		VectorSet( mins, -16.0f, -16.0f, -16.0f );
+		VectorSet( maxs, 16.0f, 16.0f, 16.0f );
+
+		gi.trace( &tr, start, mins, maxs, end, ent->s.number, CONTENTS_CORPSE | MASK_SHOT, (EG2_Collision)0, 0 );
+
+		if ( tr.entityNum != 0 && tr.entityNum != ENTITYNUM_NONE && tr.entityNum != ENTITYNUM_WORLD )
+		{
+			gentity_t *corpse = &g_entities[tr.entityNum];
+			if ( corpse->inuse && corpse->NPC && corpse->client && corpse->health <= 0 )
+			{
+				int restoreHealth = ( corpse->max_health > 0 ) ? corpse->max_health : 100;
+
+				corpse->health = restoreHealth;
+				corpse->client->ps.stats[STAT_HEALTH] = restoreHealth;
+				corpse->takedamage = qtrue;
+				corpse->s.eType = ET_PLAYER;
+				corpse->s.eFlags &= ~EF_DEAD;
+				corpse->client->ps.eFlags &= ~EF_DEAD;
+				corpse->client->ps.pm_type = PM_NORMAL;
+				corpse->contents = CONTENTS_BODY;
+				corpse->clipmask = MASK_NPCSOLID;
+				corpse->maxs[2] = DEFAULT_MAXS_2;
+				corpse->enemy = NULL;
+
+				NPC_SetAnim( corpse, SETANIM_BOTH, BOTH_STAND1, SETANIM_FLAG_OVERRIDE | SETANIM_FLAG_HOLD );
+				corpse->client->ps.torsoAnimTimer = 0;
+				corpse->client->ps.legsAnimTimer = 0;
+				corpse->NPC->localState = 0;
+				corpse->NPC->nextBStateThink = level.time;
+				corpse->e_ThinkFunc = thinkF_NPC_Think;
+				corpse->nextthink = level.time + FRAMETIME;
+
+				gi.linkentity( corpse );
+			}
+		}
+		return;
+	}
+
 	if (Q_stricmp (cmd, "give") == 0)
+
 		Cmd_Give_f (ent);
 	else if (Q_stricmp (cmd, "god") == 0)
 		Cmd_God_f (ent);
