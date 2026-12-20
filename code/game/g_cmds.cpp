@@ -1412,9 +1412,10 @@ void ClientCommand( int clientNum ) {
 		return;
 	}
 
-									if ( !Q_stricmp( cmd, "resurrect" ) )
+										if ( !Q_stricmp( cmd, "resurrect" ) )
 	{
 		extern void NPC_SetAnim( gentity_t *ent, int setAnimParts, int anim, int setAnimFlags, int iBlend );
+		extern void G_SetG2PlayerModel( gentity_t * const ent, const char *modelName, const char *customSkin, const char *surfOff, const char *surfOn );
 		vec3_t	start, forward, end, mins, maxs;
 		trace_t	tr;
 
@@ -1444,50 +1445,51 @@ void ClientCommand( int clientNum ) {
 				corpse->maxs[2] = 40.0f;
 				corpse->client->ps.origin[2] += 16.0f;
 				VectorCopy( corpse->client->ps.origin, corpse->currentOrigin );
+
 				corpse->enemy = NULL;
+				corpse->lastEnemy = NULL;
 				corpse->client->leader = NULL;
+				corpse->client->ps.heldByClient = ENTITYNUM_NONE;
 				corpse->NPC->behaviorState = BS_STAND_GUARD;
 				corpse->NPC->defaultBehavior = BS_STAND_GUARD;
 				corpse->NPC->tempBehavior = BS_DEFAULT;
+				corpse->NPC->investigateCount = 0;
+				corpse->NPC->investigateDebounceTime = 0;
+				corpse->NPC->confusionTime = 0;
 
-				if ( corpse->ghoul2.size() )
+				if ( corpse->ghoul2.size() && corpse->ghoul2[0].mFileName[0] )
 				{
-					int now = cg.time ? cg.time : level.time;
-					CRagDollParams rdParms;
-					memset( &rdParms, 0, sizeof( rdParms ) );
-					VectorCopy( corpse->currentAngles, rdParms.angles );
-					VectorCopy( corpse->client->ps.origin, rdParms.position );
-					VectorCopy( corpse->s.modelScale, rdParms.scale );
-					rdParms.me = corpse->s.number;
-					rdParms.groundEnt = corpse->client->ps.groundEntityNum;
-					rdParms.RagPhase = CRagDollParams::RP_DISABLE_EFFECTORS;
-					rdParms.effectorsToTurnOff = (CRagDollParams::ERagEffector)0x01FFFFFF;
-					gi.G2API_SetRagDoll( corpse->ghoul2, &rdParms );
+					char modelPath[MAX_QPATH];
+					char *slash;
+					char *modelName;
 
-					rdParms.RagPhase = CRagDollParams::RP_SET_PELVIS_OFFSET;
-					VectorClear( rdParms.pelvisAnglesOffset );
-					VectorClear( rdParms.pelvisPositionOffset );
-					gi.G2API_SetRagDoll( corpse->ghoul2, &rdParms );
+					Q_strncpyz( modelPath, corpse->ghoul2[0].mFileName, sizeof( modelPath ) );
+					slash = strrchr( modelPath, '/' );
+					if ( slash )
+					{
+						*slash = '\0';
+						slash = strrchr( modelPath, '/' );
+						modelName = slash ? ( slash + 1 ) : modelPath;
+					}
+					else
+					{
+						modelName = modelPath;
+					}
 
-					animation_t *standAnim = &level.knownAnimFileSets[corpse->client->clientInfo.animFileIndex].animations[BOTH_STAND1];
-					int startFrame = standAnim->firstFrame;
-					int endFrame = standAnim->firstFrame + standAnim->numFrames;
-					float animSpeed = ( standAnim->frameLerp > 0 ) ? ( 50.0f / (float)standAnim->frameLerp ) : 1.0f;
-					int boneFlags = BONE_ANIM_OVERRIDE_LOOP;
-
-					gi.G2API_SetBoneAnim( &corpse->ghoul2[0], "lower_lumbar", startFrame, endFrame, boneFlags, animSpeed, now, startFrame, 100 );
-					gi.G2API_SetBoneAnim( &corpse->ghoul2[0], "model_root", startFrame, endFrame, boneFlags, animSpeed, now, startFrame, 100 );
-					gi.G2API_SetBoneAnim( &corpse->ghoul2[0], "Motion", startFrame, endFrame, boneFlags, animSpeed, now, startFrame, 100 );
+					gi.G2API_CleanGhoul2Models( corpse->ghoul2 );
+					G_SetG2PlayerModel( corpse, modelName, NULL, NULL, NULL );
 				}
+
 				corpse->client->isRagging = qfalse;
 				corpse->client->overridingBones = 0;
 				corpse->client->noRagTime = 0;
+				corpse->client->dismembered = false;
 
 				corpse->client->ps.torsoAnim = 0;
 				corpse->client->ps.legsAnim = 0;
 				corpse->client->ps.torsoAnimTimer = 0;
 				corpse->client->ps.legsAnimTimer = 0;
-				NPC_SetAnim( corpse, SETANIM_BOTH, BOTH_STAND1, SETANIM_FLAG_OVERRIDE | SETANIM_FLAG_HOLD, 100 );
+				NPC_SetAnim( corpse, SETANIM_BOTH, BOTH_STAND1, SETANIM_FLAG_OVERRIDE | SETANIM_FLAG_HOLD, 0 );
 
 				corpse->NPC->localState = 0;
 				corpse->NPC->nextBStateThink = level.time;
@@ -1501,6 +1503,7 @@ void ClientCommand( int clientNum ) {
 		gi.Printf( "Resurrect: no dead NPC under crosshair\n" );
 		return;
 	}
+
 
 
 
