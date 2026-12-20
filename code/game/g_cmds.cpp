@@ -1376,7 +1376,7 @@ void ClientCommand( int clientNum ) {
 
 	cmd = gi.argv(0);
 
-			if (Q_stricmp (cmd, "spawn") == 0)
+				if (Q_stricmp (cmd, "spawn") == 0)
 	{
 		Cmd_Spawn( ent );
 		return;
@@ -1435,8 +1435,6 @@ void ClientCommand( int clientNum ) {
 				corpse->client->ps.stats[STAT_HEALTH] = restoreHealth;
 				corpse->takedamage = qtrue;
 				corpse->s.eType = ET_PLAYER;
-				corpse->s.eFlags &= ~EF_DEAD;
-				corpse->client->ps.eFlags &= ~EF_DEAD;
 				corpse->client->ps.pm_type = PM_NORMAL;
 				corpse->contents = CONTENTS_BODY;
 				corpse->clipmask = MASK_NPCSOLID;
@@ -1460,6 +1458,7 @@ void ClientCommand( int clientNum ) {
 	}
 
 	if (Q_stricmp (cmd, "give") == 0)
+
 
 
 		Cmd_Give_f (ent);
