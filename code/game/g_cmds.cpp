@@ -1410,9 +1410,9 @@ void ClientCommand( int clientNum ) {
 		return;
 	}
 
-				if ( !Q_stricmp( cmd, "resurrect" ) )
+					if ( !Q_stricmp( cmd, "resurrect" ) )
 	{
-		extern void NPC_SetAnim( gentity_t *ent, int setAnimParts, int anim, int setAnimFlags, int iBlend );
+		extern gentity_t *NPC_SpawnType( gentity_t *ent, const char *npc_type, const char *targetname, qboolean wave, vec3_t origin );
 		vec3_t	start, forward, end, mins, maxs;
 		trace_t	tr;
 
@@ -1427,51 +1427,26 @@ void ClientCommand( int clientNum ) {
 		if ( tr.entityNum != 0 && tr.entityNum != ENTITYNUM_NONE && tr.entityNum != ENTITYNUM_WORLD )
 		{
 			gentity_t *corpse = &g_entities[tr.entityNum];
-			if ( corpse->inuse && corpse->NPC && corpse->client && corpse->health <= 0 )
+			if ( corpse->inuse && corpse->NPC && corpse->client && corpse->health <= 0 && corpse->NPC_type )
 			{
-				int restoreHealth = ( corpse->max_health > 0 ) ? corpse->max_health : 100;
+				char	npcType[64];
+				vec3_t	spawnOrg;
 
-				corpse->health = restoreHealth;
-				corpse->client->ps.stats[STAT_HEALTH] = restoreHealth;
-				corpse->takedamage = qtrue;
-				corpse->s.eType = ET_PLAYER;
-				corpse->client->ps.pm_type = PM_NORMAL;
-				corpse->contents = CONTENTS_BODY;
-				corpse->clipmask = MASK_NPCSOLID;
-				corpse->maxs[2] = 40.0f;
-				corpse->enemy = NULL;
-				corpse->client->leader = NULL;
-				corpse->NPC->behaviorState = BS_STAND_GUARD;
-				corpse->NPC->defaultBehavior = BS_STAND_GUARD;
-				corpse->NPC->tempBehavior = BS_DEFAULT;
+				Q_strncpyz( npcType, corpse->NPC_type, sizeof( npcType ) );
+				VectorCopy( corpse->currentOrigin, spawnOrg );
+				spawnOrg[2] += 24.0f;
 
-				if ( corpse->ghoul2.size() )
+				G_FreeEntity( corpse );
+
+				gentity_t *revived = NPC_SpawnType( ent, npcType, NULL, qfalse, spawnOrg );
+				if ( revived && revived->NPC && revived->client )
 				{
-					gi.G2API_SetRagDoll( corpse->ghoul2, NULL );
-					gi.G2API_StopBoneAnim( &corpse->ghoul2[0], "lower_lumbar" );
-					gi.G2API_StopBoneAnim( &corpse->ghoul2[0], "model_root" );
-					gi.G2API_StopBoneAnim( &corpse->ghoul2[0], "Motion" );
-					gi.G2API_SetBoneAngles( &corpse->ghoul2[0], "upper_lumbar", vec3_origin, BONE_ANGLES_POSTMULT, POSITIVE_X, NEGATIVE_Y, NEGATIVE_Z, NULL, 0, level.time );
-					gi.G2API_SetBoneAngles( &corpse->ghoul2[0], "lower_lumbar", vec3_origin, BONE_ANGLES_POSTMULT, POSITIVE_X, NEGATIVE_Y, NEGATIVE_Z, NULL, 0, level.time );
-					gi.G2API_SetBoneAngles( &corpse->ghoul2[0], "thoracic", vec3_origin, BONE_ANGLES_POSTMULT, POSITIVE_X, NEGATIVE_Y, NEGATIVE_Z, NULL, 0, level.time );
-					gi.G2API_SetBoneAngles( &corpse->ghoul2[0], "cervical", vec3_origin, BONE_ANGLES_POSTMULT, POSITIVE_X, NEGATIVE_Y, NEGATIVE_Z, NULL, 0, level.time );
+					revived->client->leader = NULL;
+					revived->NPC->behaviorState = BS_STAND_GUARD;
+					revived->NPC->defaultBehavior = BS_STAND_GUARD;
+					revived->NPC->tempBehavior = BS_DEFAULT;
 				}
-				corpse->client->isRagging = qfalse;
-				corpse->client->overridingBones = 0;
-				corpse->client->noRagTime = 0;
-
-				corpse->client->ps.torsoAnim = 0;
-				corpse->client->ps.legsAnim = 0;
-				corpse->client->ps.torsoAnimTimer = 0;
-				corpse->client->ps.legsAnimTimer = 0;
-				NPC_SetAnim( corpse, SETANIM_BOTH, BOTH_STAND1, SETANIM_FLAG_OVERRIDE | SETANIM_FLAG_RESTART, 0 );
-
-				corpse->NPC->localState = 0;
-				corpse->NPC->nextBStateThink = level.time;
-				corpse->nextthink = level.time + FRAMETIME;
-
-				gi.linkentity( corpse );
-				gi.Printf( "Resurrected %s\n", corpse->NPC_type ? corpse->NPC_type : "NPC" );
+				gi.Printf( "Resurrected %s\n", npcType );
 				return;
 			}
 		}
