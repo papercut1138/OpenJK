@@ -1376,7 +1376,7 @@ void ClientCommand( int clientNum ) {
 
 	cmd = gi.argv(0);
 
-		if (Q_stricmp (cmd, "spawn") == 0)
+			if (Q_stricmp (cmd, "spawn") == 0)
 	{
 		Cmd_Spawn( ent );
 		return;
@@ -1406,11 +1406,13 @@ void ClientCommand( int clientNum ) {
 				}
 			}
 		}
+		gi.Printf( "Ally god mode: %s\n", g_allyGod ? "ON" : "OFF" );
 		return;
 	}
 
 	if ( !Q_stricmp( cmd, "resurrect" ) )
 	{
+		extern void NPC_SetAnim( gentity_t *ent, int setAnimParts, int anim, int setAnimFlags, int iBlend );
 		vec3_t	start, forward, end, mins, maxs;
 		trace_t	tr;
 
@@ -1438,24 +1440,27 @@ void ClientCommand( int clientNum ) {
 				corpse->client->ps.pm_type = PM_NORMAL;
 				corpse->contents = CONTENTS_BODY;
 				corpse->clipmask = MASK_NPCSOLID;
-				corpse->maxs[2] = DEFAULT_MAXS_2;
+				corpse->maxs[2] = 40.0f;
 				corpse->enemy = NULL;
 
-				NPC_SetAnim( corpse, SETANIM_BOTH, BOTH_STAND1, SETANIM_FLAG_OVERRIDE | SETANIM_FLAG_HOLD );
+				NPC_SetAnim( corpse, SETANIM_BOTH, BOTH_STAND1, SETANIM_FLAG_OVERRIDE | SETANIM_FLAG_HOLD, 100 );
 				corpse->client->ps.torsoAnimTimer = 0;
 				corpse->client->ps.legsAnimTimer = 0;
 				corpse->NPC->localState = 0;
 				corpse->NPC->nextBStateThink = level.time;
-				corpse->e_ThinkFunc = thinkF_NPC_Think;
 				corpse->nextthink = level.time + FRAMETIME;
 
 				gi.linkentity( corpse );
+				gi.Printf( "Resurrected %s\n", corpse->NPC_type ? corpse->NPC_type : "NPC" );
+				return;
 			}
 		}
+		gi.Printf( "Resurrect: no dead NPC under crosshair\n" );
 		return;
 	}
 
 	if (Q_stricmp (cmd, "give") == 0)
+
 
 		Cmd_Give_f (ent);
 	else if (Q_stricmp (cmd, "god") == 0)
