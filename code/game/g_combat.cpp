@@ -5531,6 +5531,8 @@ dflags		these flags are used to control how T_Damage works
 	DAMAGE_NO_HIT_LOC		Damage not based on hit location
 ============
 */
+qboolean g_allyGod = qfalse;
+
 void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, const vec3_t dir, const vec3_t point, int damage, int dflags, int mod, int hitLoc )
 {
 	gclient_t	*client;
@@ -5539,6 +5541,17 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, const
 	int			knockback;
 	vec3_t		newDir;
 	qboolean	alreadyDead = qfalse;
+
+	if ( g_allyGod
+		&& targ
+		&& targ->s.number != 0
+		&& targ->NPC
+		&& targ->client
+		&& targ->client->playerTeam == TEAM_PLAYER )
+	{
+		return;
+	}
+
 
 	if (!targ->takedamage) {
 		if ( targ->client //client
