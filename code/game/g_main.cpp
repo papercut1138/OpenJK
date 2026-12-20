@@ -1520,7 +1520,7 @@ qboolean G_RagDoll(gentity_t *ent, vec3_t forcedAngles)
 			}
 		}
 
-		if (ragVar > 1)
+				if (ragVar > 1)
 		{ //go into rag instantly upon death
 			inSomething = qtrue;
 
@@ -1528,8 +1528,13 @@ qboolean G_RagDoll(gentity_t *ent, vec3_t forcedAngles)
 			//VectorScale(ent->client->ps.velocity, 1.3f, ent->client->ps.velocity);
 			ent->client->ps.velocity[2] += 32;
 		}
+		else if (ent->client->ps.legsAnimTimer <= 0)
+		{ //death animation finished: slump into ragdoll naturally without adding velocity
+			inSomething = qtrue;
+		}
 
 		if (!inSomething)
+
 		{
 			int i = 0;
 			int boltChecks[5];
