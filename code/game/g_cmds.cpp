@@ -1412,7 +1412,7 @@ void ClientCommand( int clientNum ) {
 		return;
 	}
 
-								if ( !Q_stricmp( cmd, "resurrect" ) )
+									if ( !Q_stricmp( cmd, "resurrect" ) )
 	{
 		extern void NPC_SetAnim( gentity_t *ent, int setAnimParts, int anim, int setAnimFlags, int iBlend );
 		vec3_t	start, forward, end, mins, maxs;
@@ -1452,6 +1452,7 @@ void ClientCommand( int clientNum ) {
 
 				if ( corpse->ghoul2.size() )
 				{
+					int now = cg.time ? cg.time : level.time;
 					CRagDollParams rdParms;
 					memset( &rdParms, 0, sizeof( rdParms ) );
 					VectorCopy( corpse->currentAngles, rdParms.angles );
@@ -1467,6 +1468,16 @@ void ClientCommand( int clientNum ) {
 					VectorClear( rdParms.pelvisAnglesOffset );
 					VectorClear( rdParms.pelvisPositionOffset );
 					gi.G2API_SetRagDoll( corpse->ghoul2, &rdParms );
+
+					animation_t *standAnim = &level.knownAnimFileSets[corpse->client->clientInfo.animFileIndex].animations[BOTH_STAND1];
+					int startFrame = standAnim->firstFrame;
+					int endFrame = standAnim->firstFrame + standAnim->numFrames;
+					float animSpeed = ( standAnim->frameLerp > 0 ) ? ( 50.0f / (float)standAnim->frameLerp ) : 1.0f;
+					int boneFlags = BONE_ANIM_OVERRIDE_LOOP;
+
+					gi.G2API_SetBoneAnim( &corpse->ghoul2[0], "lower_lumbar", startFrame, endFrame, boneFlags, animSpeed, now, startFrame, 100 );
+					gi.G2API_SetBoneAnim( &corpse->ghoul2[0], "model_root", startFrame, endFrame, boneFlags, animSpeed, now, startFrame, 100 );
+					gi.G2API_SetBoneAnim( &corpse->ghoul2[0], "Motion", startFrame, endFrame, boneFlags, animSpeed, now, startFrame, 100 );
 				}
 				corpse->client->isRagging = qfalse;
 				corpse->client->overridingBones = 0;
@@ -1490,6 +1501,7 @@ void ClientCommand( int clientNum ) {
 		gi.Printf( "Resurrect: no dead NPC under crosshair\n" );
 		return;
 	}
+
 
 
 
