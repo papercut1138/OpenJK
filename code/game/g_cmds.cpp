@@ -1410,7 +1410,7 @@ void ClientCommand( int clientNum ) {
 		return;
 	}
 
-			if ( !Q_stricmp( cmd, "resurrect" ) )
+				if ( !Q_stricmp( cmd, "resurrect" ) )
 	{
 		extern void NPC_SetAnim( gentity_t *ent, int setAnimParts, int anim, int setAnimFlags, int iBlend );
 		vec3_t	start, forward, end, mins, maxs;
@@ -1451,14 +1451,21 @@ void ClientCommand( int clientNum ) {
 					gi.G2API_StopBoneAnim( &corpse->ghoul2[0], "lower_lumbar" );
 					gi.G2API_StopBoneAnim( &corpse->ghoul2[0], "model_root" );
 					gi.G2API_StopBoneAnim( &corpse->ghoul2[0], "Motion" );
+					gi.G2API_SetBoneAngles( &corpse->ghoul2[0], "upper_lumbar", vec3_origin, BONE_ANGLES_POSTMULT, POSITIVE_X, NEGATIVE_Y, NEGATIVE_Z, NULL, 0, level.time );
+					gi.G2API_SetBoneAngles( &corpse->ghoul2[0], "lower_lumbar", vec3_origin, BONE_ANGLES_POSTMULT, POSITIVE_X, NEGATIVE_Y, NEGATIVE_Z, NULL, 0, level.time );
+					gi.G2API_SetBoneAngles( &corpse->ghoul2[0], "thoracic", vec3_origin, BONE_ANGLES_POSTMULT, POSITIVE_X, NEGATIVE_Y, NEGATIVE_Z, NULL, 0, level.time );
+					gi.G2API_SetBoneAngles( &corpse->ghoul2[0], "cervical", vec3_origin, BONE_ANGLES_POSTMULT, POSITIVE_X, NEGATIVE_Y, NEGATIVE_Z, NULL, 0, level.time );
 				}
 				corpse->client->isRagging = qfalse;
 				corpse->client->overridingBones = 0;
 				corpse->client->noRagTime = 0;
 
-				NPC_SetAnim( corpse, SETANIM_BOTH, BOTH_STAND1, SETANIM_FLAG_OVERRIDE | SETANIM_FLAG_HOLD, 100 );
+				corpse->client->ps.torsoAnim = 0;
+				corpse->client->ps.legsAnim = 0;
 				corpse->client->ps.torsoAnimTimer = 0;
 				corpse->client->ps.legsAnimTimer = 0;
+				NPC_SetAnim( corpse, SETANIM_BOTH, BOTH_STAND1, SETANIM_FLAG_OVERRIDE | SETANIM_FLAG_RESTART, 0 );
+
 				corpse->NPC->localState = 0;
 				corpse->NPC->nextBStateThink = level.time;
 				corpse->nextthink = level.time + FRAMETIME;
@@ -1471,6 +1478,7 @@ void ClientCommand( int clientNum ) {
 		gi.Printf( "Resurrect: no dead NPC under crosshair\n" );
 		return;
 	}
+
 
 
 
