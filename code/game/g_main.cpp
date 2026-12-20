@@ -2057,7 +2057,22 @@ void G_RunFrame( int levelTime ) {
 			continue;	// players are ucmd driven
 		}
 
+				if ( g_broadsword->integer
+			&& ent->inuse
+			&& ent->client
+			&& ent->health <= 0
+			&& ent->client->ps.pm_type == PM_DEAD
+			&& G_StandardHumanoid( ent )
+			&& !( ent->s.powerups & ( 1 << PW_DISRUPTION ) )
+			&& ent->client->noRagTime != -1
+			&& ent->client->ps.legsAnimTimer <= 0 )
+		{
+			ent->client->noRagTime = 0;
+			G_RagDoll( ent, ent->currentAngles );
+		}
+
 		G_RunThink( ent );	// be aware that ent may be free after returning from here, at least one func frees them
+
 		ClearNPCGlobals();			//	but these 2 funcs are ok
 		//UpdateTeamCounters( ent );	//	   to call anyway on a freed ent.
 	}
