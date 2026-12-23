@@ -273,8 +273,15 @@ void WP_DisruptorAltFire( gentity_t *ent )
 					|| !Q_stricmp( traceEnt->classname, "misc_model_breakable" )
 					|| traceEnt->s.eType == ET_MOVER )
 				{
-					// Create a simple impact type mark that doesn't last long in the world
-					G_PlayEffect( G_EffectIndex( "disruptor/alt_hit" ), tr.endpos, tr.plane.normal );
+										if ( traceEnt->client )
+					{
+						G_PlayEffect( G_EffectIndex( "disruptor/flesh_impact" ), tr.endpos, tr.plane.normal );
+					}
+					else
+					{
+						// Create a simple impact type mark that doesn't last long in the world
+						G_PlayEffect( G_EffectIndex( "disruptor/alt_hit" ), tr.endpos, tr.plane.normal );
+					}
 
 					if ( traceEnt->client && LogAccuracyHit( traceEnt, ent ))
 					{//NOTE: hitting multiple ents can still get you over 100% accuracy
