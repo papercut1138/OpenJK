@@ -1762,18 +1762,26 @@ void SP_func_button( gentity_t *ent ) {
 	abs_movedir[2] = fabs(ent->movedir[2]);
 	VectorSubtract( ent->maxs, ent->mins, size );
 	distance = abs_movedir[0] * size[0] + abs_movedir[1] * size[1] + abs_movedir[2] * size[2] - lip;
-	VectorMA (ent->pos1, distance, ent->movedir, ent->pos2);
+		VectorMA(ent->pos1, distance, ent->movedir, ent->pos2);
 
 	if (ent->health) {
 		// shootable button
 		ent->takedamage = qtrue;
 	} else {
-		// touchable button
+		// touchable button that can also be shot once before needing manual reset
 		ent->e_TouchFunc = touchF_Touch_Button;
+		if ( !(ent->spawnflags & 128) )
+		{
+			ent->health = 1;
+			ent->damage = 1;
+			ent->takedamage = qtrue;
+			ent->e_DieFunc = dieF_func_usable_die;
+		}
 	}
 
 	InitMover( ent );
 }
+
 
 
 
