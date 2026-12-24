@@ -1857,8 +1857,8 @@ void G_TryShootSwitch( const vec3_t impactPos, const vec3_t normal, gentity_t *a
 
 	vec3_t		mins, maxs;
 	gentity_t	*entList[64];
-	VectorSet( mins, impactPos[0] - 32.0f, impactPos[1] - 32.0f, impactPos[2] - 32.0f );
-	VectorSet( maxs, impactPos[0] + 32.0f, impactPos[1] + 32.0f, impactPos[2] + 32.0f );
+	VectorSet( mins, impactPos[0] - 40.0f, impactPos[1] - 40.0f, impactPos[2] - 40.0f );
+	VectorSet( maxs, impactPos[0] + 40.0f, impactPos[1] + 40.0f, impactPos[2] + 40.0f );
 
 	int num = gi.EntitiesInBox( mins, maxs, entList, 64 );
 	for ( int i = 0; i != num; i++ )
@@ -1878,17 +1878,17 @@ void G_TryShootSwitch( const vec3_t impactPos, const vec3_t normal, gentity_t *a
 			continue;
 		}
 
-		// Case 1: USE_BUTTON trigger_multiple / trigger_once (wall switches & elevator buttons)
-		if ( sw->e_TouchFunc == touchF_Touch_Multi && G_IsTriggerUsable( sw, attacker ) )
+		// Case 1: USE_BUTTON trigger_multiple / trigger_once (wall switches, consoles & elevator buttons)
+		if ( (sw->e_TouchFunc == touchF_Touch_Multi || !Q_strncmp( sw->classname, "trigger_", 8 )) && (sw->spawnflags & 4) && !(sw->svFlags & SVF_INACTIVE) )
 		{
-			trace_t tr;
-			memset( &tr, 0, sizeof( tr ) );
 			sw->aimDebounceTime = -1;
 			G_PlayEffect( "sparks/spark", impactPos, normal );
-			int oldButtons = attacker->client->buttons;
-			attacker->client->buttons |= BUTTON_USE;
-			GEntity_TouchFunc( sw, attacker, &tr );
-			attacker->client->buttons = oldButtons;
+			G_ActivateBehavior( sw, BSET_USE );
+			G_UseTargets( sw, attacker );
+			if ( !Q_stricmp( sw->classname, "trigger_once" ) )
+			{
+				G_FreeEntity( sw );
+			}
 			return;
 		}
 
@@ -1904,7 +1904,7 @@ void G_TryShootSwitch( const vec3_t impactPos, const vec3_t normal, gentity_t *a
 		}
 
 		// Case 3: Usable control panel / switch (func_usable)
-		if ( ValidUseTarget( sw ) && sw->e_UseFunc == useF_func_usable_use )
+		if ( sw->e_UseFunc == useF_func_usable_use && !(sw->svFlags & SVF_INACTIVE) )
 		{
 			sw->aimDebounceTime = -1;
 			G_PlayEffect( "sparks/spark", impactPos, normal );
@@ -1913,6 +1913,7 @@ void G_TryShootSwitch( const vec3_t impactPos, const vec3_t normal, gentity_t *a
 		}
 	}
 }
+
 
 
 
