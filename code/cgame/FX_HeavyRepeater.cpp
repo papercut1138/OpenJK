@@ -64,9 +64,16 @@ FX_RepeaterHitPlayer
 
 void FX_RepeaterHitPlayer( vec3_t origin, vec3_t normal, qboolean humanoid )
 {
-	theFxScheduler.PlayEffect( "repeater/wall_impact", origin, normal );
-//	theFxScheduler.PlayEffect( "repeater/flesh_impact", origin, normal );
+	if ( humanoid )
+	{
+		theFxScheduler.PlayEffect( "repeater/flesh_impact", origin, normal );
+	}
+	else
+	{
+		theFxScheduler.PlayEffect( "repeater/wall_impact", origin, normal );
+	}
 }
+
 
 /*
 ------------------------------
