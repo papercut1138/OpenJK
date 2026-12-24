@@ -3085,7 +3085,7 @@ void CG_MissileHitPlayer( centity_t *cent, int weapon, vec3_t origin, vec3_t dir
 		FX_BowcasterHitPlayer( origin, dir, humanoid );
 		break;
 
-	case WP_REPEATER:
+		case WP_REPEATER:
 		if ( altFire )
 		{
 			FX_RepeaterAltHitPlayer( origin, dir, humanoid );
@@ -3093,8 +3093,13 @@ void CG_MissileHitPlayer( centity_t *cent, int weapon, vec3_t origin, vec3_t dir
 		else
 		{
 			FX_RepeaterHitPlayer( origin, dir, humanoid );
+			if ( humanoid )
+			{
+				FX_BlasterWeaponHitPlayer( other, origin, dir, humanoid );
+			}
 		}
 		break;
+
 
 	case WP_DEMP2:
 		if ( !altFire )
