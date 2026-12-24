@@ -1857,8 +1857,8 @@ void G_TryShootSwitch( const vec3_t impactPos, const vec3_t normal, gentity_t *a
 
 	vec3_t		mins, maxs;
 	gentity_t	*entList[64];
-	VectorSet( mins, impactPos[0] - 24.0f, impactPos[1] - 24.0f, impactPos[2] - 24.0f );
-	VectorSet( maxs, impactPos[0] + 24.0f, impactPos[1] + 24.0f, impactPos[2] + 24.0f );
+	VectorSet( mins, impactPos[0] - 32.0f, impactPos[1] - 32.0f, impactPos[2] - 32.0f );
+	VectorSet( maxs, impactPos[0] + 32.0f, impactPos[1] + 32.0f, impactPos[2] + 32.0f );
 
 	int num = gi.EntitiesInBox( mins, maxs, entList, 64 );
 	for ( int i = 0; i != num; i++ )
@@ -1868,7 +1868,7 @@ void G_TryShootSwitch( const vec3_t impactPos, const vec3_t normal, gentity_t *a
 		{
 			continue;
 		}
-		if ( !gi.EntityContact( mins, maxs, sw ) )
+		if ( !G_BoundsOverlap( mins, maxs, sw->absmin, sw->absmax ) )
 		{
 			continue;
 		}
@@ -1885,7 +1885,10 @@ void G_TryShootSwitch( const vec3_t impactPos, const vec3_t normal, gentity_t *a
 			memset( &tr, 0, sizeof( tr ) );
 			sw->aimDebounceTime = -1;
 			G_PlayEffect( "sparks/spark", impactPos, normal );
+			int oldButtons = attacker->client->buttons;
+			attacker->client->buttons |= BUTTON_USE;
 			GEntity_TouchFunc( sw, attacker, &tr );
+			attacker->client->buttons = oldButtons;
 			return;
 		}
 
@@ -1910,6 +1913,7 @@ void G_TryShootSwitch( const vec3_t impactPos, const vec3_t normal, gentity_t *a
 		}
 	}
 }
+
 
 
 extern int killPlayerTimer;
