@@ -1811,10 +1811,15 @@ void TryUse( gentity_t *ent )
 		return;
 	}
 
-	//Check for a use command
+		//Check for a use command
 	if ( ValidUseTarget( target ) )
 	{
+		if ( target->aimDebounceTime == -1 )
+		{
+			target->aimDebounceTime = 0;
+		}
 		NPC_SetAnim( ent, SETANIM_TORSO, BOTH_BUTTON_HOLD, SETANIM_FLAG_OVERRIDE|SETANIM_FLAG_HOLD );
+
 		/*
 		if ( !VectorLengthSquared( ent->client->ps.velocity ) && !PM_CrouchAnim( ent->client->ps.legsAnim ) )
 		{
