@@ -25,7 +25,7 @@ along with this program; if not, see <http://www.gnu.org/licenses/>.
 #include "g_functions.h"
 #include "wp_saber.h"
 #include "w_local.h"
-
+extern int G_GetHitLocation( gentity_t *target, const vec3_t ppoint );
 //---------------------
 //	Tenloss Disruptor
 //---------------------
