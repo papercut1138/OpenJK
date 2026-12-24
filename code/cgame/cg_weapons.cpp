@@ -2950,16 +2950,21 @@ void CG_MissileHitWall( centity_t *cent, int weapon, vec3_t origin, vec3_t dir, 
 		FX_BowcasterHitWall( origin, dir );
 		break;
 
-	case WP_REPEATER:
+		case WP_REPEATER:
 		if ( altFire )
 		{
-			FX_RepeaterAltHitWall( origin, dir );
+			FX_RepeaterAltHitPlayer( origin, dir, humanoid );
 		}
 		else
 		{
-			FX_RepeaterHitWall( origin, dir );
+			FX_RepeaterHitPlayer( origin, dir, humanoid );
+			if ( humanoid )
+			{
+				FX_BlasterWeaponHitPlayer( other, origin, dir, humanoid );
+			}
 		}
 		break;
+
 
 	case WP_DEMP2:
 		if ( altFire )
