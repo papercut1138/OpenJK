@@ -4574,24 +4574,33 @@ extern void RunEmplacedWeapon( gentity_t *ent, usercmd_t **ucmd );
 				  sniperLimbLoc == HL_LEG_RT || sniperLimbLoc == HL_LEG_LT ) )
 			{
 				self->client->dismembered = false;
-				if ( G_DoDismemberment( self, self->pos1, meansOfDeath, damage, sniperLimbLoc, qtrue ) )
+								if ( G_DoDismemberment( self, self->pos1, meansOfDeath, damage, sniperLimbLoc, qtrue ) )
 				{
 					limbOnlySniper = qtrue;
-					for ( int lIdx = 0; lIdx owner == self && limbEnt->classname && !Q_stricmp( limbEnt->classname, "limb" ) )
+					int lIdx = 0;
+					while ( lIdx != globals.num_entities )
+					{
+						if ( PInUse( lIdx ) )
 						{
-							limbEnt->flags |= FL_DISINTEGRATED;
-							limbEnt->svFlags |= SVF_BROADCAST;
-							gentity_t *limbTent = G_TempEntity( limbEnt->currentOrigin, EV_DISINTEGRATION );
-							limbTent->s.eventParm = PW_DISRUPTION;
-							limbTent->svFlags |= SVF_BROADCAST;
-							limbTent->owner = limbEnt;
-							limbEnt->e_ThinkFunc = thinkF_G_FreeEntity;
-							limbEnt->nextthink = level.time + 1500;
+							gentity_t *limbEnt = &g_entities[lIdx];
+							if ( limbEnt->owner == self && limbEnt->classname && !Q_stricmp( limbEnt->classname, "limb" ) )
+							{
+								limbEnt->flags |= FL_DISINTEGRATED;
+								limbEnt->svFlags |= SVF_BROADCAST;
+								gentity_t *limbTent = G_TempEntity( limbEnt->currentOrigin, EV_DISINTEGRATION );
+								limbTent->s.eventParm = PW_DISRUPTION;
+								limbTent->svFlags |= SVF_BROADCAST;
+								limbTent->owner = limbEnt;
+								limbEnt->e_ThinkFunc = thinkF_G_FreeEntity;
+								limbEnt->nextthink = level.time + 1500;
+							}
 						}
+						lIdx++;
 					}
 					G_AlertTeam( self, attacker, 512, 88 );
 					G_AddEvent( self, Q_irand( EV_DEATH1, EV_DEATH3 ), self->health );
 				}
+
 			}
 
 			if ( !limbOnlySniper )
