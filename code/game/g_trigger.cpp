@@ -322,8 +322,14 @@ void Touch_Multi( gentity_t *self, gentity_t *other, trace_t *trace )
 		}
 	}
 
-	if ( self->spawnflags & 4 )
+		if ( self->spawnflags & 4 )
 	{//USE_BUTTON
+		// Manual E-press resets a shot-fried switch so it can be shot once more
+		if ( self->damage == 1 && !self->takedamage )
+		{
+			self->takedamage = qtrue;
+			self->health = 1;
+		}
 		NPC_SetAnim( other, SETANIM_TORSO, BOTH_BUTTON_HOLD, SETANIM_FLAG_OVERRIDE|SETANIM_FLAG_HOLD );
 		/*
 		if ( !VectorLengthSquared( other->client->ps.velocity ) && !PM_CrouchAnim( other->client->ps.legsAnim ) )
@@ -333,6 +339,7 @@ void Touch_Multi( gentity_t *self, gentity_t *other, trace_t *trace )
 		*/
 		//other->client->ps.weaponTime = other->client->ps.torsoAnimTimer;
 	}
+
 
 	if ( self->e_ThinkFunc == thinkF_trigger_cleared_fire )
 	{//We're waiting to fire our target2 first
