@@ -5776,10 +5776,15 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, const
 		}
 	}
 
-	if ( client && PM_InOnGroundAnim( &client->ps ))
+		if ( client && PM_InOnGroundAnim( &client->ps ))
 	{
 		dflags |= DAMAGE_NO_KNOCKBACK;
 	}
+	if ( targ->s.number == 0 && client && client->ps.weapon == WP_DISRUPTOR && cg.zoomMode == 2 && !(dflags & DAMAGE_RADIUS) )
+	{// Keep player rock-steady without knockback/stagger when hit by gunfire while scoped
+		dflags |= DAMAGE_NO_KNOCKBACK;
+	}
+
 	if ( !attacker->s.number && targ->client && attacker->client && targ->client->playerTeam == attacker->client->playerTeam )
 	{//player doesn't do knockback against allies unless he kills them
 		dflags |= DAMAGE_DEATH_KNOCKBACK;
