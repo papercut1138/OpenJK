@@ -479,9 +479,18 @@ void SP_trigger_multiple( gentity_t *ent )
 		ent->team = NULL;
 	}
 
-	InitTrigger( ent );
+		InitTrigger( ent );
+	if ( (ent->spawnflags & 4) && !(ent->spawnflags & 16) )
+	{//USE_BUTTON switch: allow shooting once to activate, then fry until manually pressed
+		ent->contents |= CONTENTS_SHOTCLIP;
+		ent->health = 1;
+		ent->damage = 1;
+		ent->takedamage = qtrue;
+		ent->e_DieFunc = dieF_func_usable_die;
+	}
 	gi.linkentity (ent);
 }
+
 
 /*QUAKED trigger_once (.5 1 .5) ? PLAYERONLY FACING USE_BUTTON FIRE_BUTTON NPCONLY x x INACTIVE MULTIPLE
 PLAYERONLY - only a player can trigger this by touch
