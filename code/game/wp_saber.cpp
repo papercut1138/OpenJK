@@ -10552,17 +10552,18 @@ void ForceTelepathy( gentity_t *self )
 		NPC_SetAnim( self, SETANIM_TORSO, BOTH_MINDTRICK1, SETANIM_FLAG_OVERRIDE|SETANIM_FLAG_RESTART|SETANIM_FLAG_HOLD );
 		//FIXME: build-up or delay this until in proper part of anim
 	}
-	else
-	{
-		if ( self->client->ps.forcePowerLevel[FP_TELEPATHY] > FORCE_LEVEL_1 && tr.fraction * 2048 > 64 )
-		{//don't create a diversion less than 64 from you of if at power level 1
-			//use distraction anim instead
-			G_PlayEffect( G_EffectIndex( "force/force_touch" ), tr.endpos, tr.plane.normal );
-			//FIXME: these events don't seem to always be picked up...?
-			AddSoundEvent( self, tr.endpos, 512, AEL_SUSPICIOUS, qtrue, qtrue );
-			AddSightEvent( self, tr.endpos, 512, AEL_SUSPICIOUS, 50 );
-			WP_ForcePowerStart( self, FP_TELEPATHY, 0 );
+		else
+	{//didn't push or pull anything? free utility cost
+		if ( pull )
+		{
+			WP_ForcePowerStart( self, FP_PULL, 0 );
 		}
+		else
+		{
+			WP_ForcePowerStart( self, FP_PUSH, 0 );
+		}
+	}
+
 		NPC_SetAnim( self, SETANIM_TORSO, BOTH_MINDTRICK2, SETANIM_FLAG_OVERRIDE|SETANIM_FLAG_RESTART|SETANIM_FLAG_HOLD );
 	}
 	self->client->ps.saberMove = self->client->ps.saberBounceMove = LS_READY;//don't finish whatever saber anim you may have been in
