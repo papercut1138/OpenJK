@@ -609,13 +609,28 @@ void G_MissileImpacted( gentity_t *ent, gentity_t *other, vec3_t impactPos, vec3
 	// change over to a normal entity right at the point of impact
 	ent->s.eType = ET_GENERAL;
 
-	//SnapVectorTowards( trace->endpos, ent->s.pos.trBase );	// save net bandwidth
+		//SnapVectorTowards( trace->endpos, ent->s.pos.trBase );	// save net bandwidth
 	VectorCopy( impactPos, ent->s.pos.trBase );
 
 	G_SetOrigin( ent, impactPos );
 
+	// Check if this shot impacted on or inside a shootable wall switch / button / console
+	{
+		vec3_t swMins, swMaxs;
+		gentity_t *swList[32];
+		VectorSet( swMins, impactPos[0] - 16.0f, impactPos[1] - 16.0f, impactPos[2] - 16.0f );
+		VectorSet( swMaxs, impactPos[0] + 16.0f, impactPos[1] + 16.0f, impactPos[2] + 16.0f );
+		int numSw = gi.EntitiesInBox( swMins, swMaxs, swList, 32 );
+		for ( int sIdx = 0; sIdx inuse && sw->takedamage && sw->damage == 1 && sw->e_DieFunc == dieF_func_usable_die )
+			{
+				G_Damage( sw, ent, ent->owner ? ent->owner : ent, normal, impactPos, 10, 0, ent->methodOfDeath );
+			}
+		}
+	}
+
 	// splash damage (doesn't apply to person directly hit)
 	if ( ent->splashDamage )
+
 	{
 		G_RadiusDamage( impactPos, ent->owner, ent->splashDamage, ent->splashRadius,
 			other, ent->splashMethodOfDeath );
