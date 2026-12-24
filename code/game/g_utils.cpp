@@ -1835,13 +1835,77 @@ void TryUse( gentity_t *ent )
 		NPC_UseResponse ( target, ent, qfalse );
 		return;
 	}
-	/*
+		/*
 	if ( ent->s.number == 0 )
 	{//if nothing else, try the force telepathy power
 		ForceTelepathy( ent );
 	}
 	*/
 }
+
+void G_TryShootSwitch( const vec3_t impactPos, const vec3_t normal, gentity_t *attacker )
+{
+	if ( !attacker || !attacker->client )
+	{
+		return;
+	}
+
+	vec3_t		mins, maxs;
+	gentity_t	*entList[64];
+	VectorSet( mins, impactPos[0] - 24.0f, impactPos[1] - 24.0f, impactPos[2] - 24.0f );
+	VectorSet( maxs, impactPos[0] + 24.0f, impactPos[1] + 24.0f, impactPos[2] + 24.0f );
+
+	int num = gi.EntitiesInBox( mins, maxs, entList, 64 );
+	for ( int i = 0; i != num; i++ )
+	{
+		gentity_t *sw = entList[i];
+		if ( !sw || !sw->inuse || sw == attacker )
+		{
+			continue;
+		}
+		if ( !gi.EntityContact( mins, maxs, sw ) )
+		{
+			continue;
+		}
+		// Already fried by a shot? Must walk up and press E manually to reset
+		if ( sw->aimDebounceTime == -1 )
+		{
+			continue;
+		}
+
+		// Case 1: USE_BUTTON trigger_multiple / trigger_once (wall switches & elevator buttons)
+		if ( sw->e_TouchFunc == touchF_Touch_Multi && G_IsTriggerUsable( sw, attacker ) )
+		{
+			trace_t tr;
+			memset( &tr, 0, sizeof( tr ) );
+			sw->aimDebounceTime = -1;
+			G_PlayEffect( "sparks/spark", impactPos, normal );
+			GEntity_TouchFunc( sw, attacker, &tr );
+			return;
+		}
+
+		// Case 2: Physical push-button (func_button)
+		if ( sw->e_TouchFunc == touchF_Touch_Button && !(sw->spawnflags & 128) )
+		{
+			trace_t tr;
+			memset( &tr, 0, sizeof( tr ) );
+			sw->aimDebounceTime = -1;
+			G_PlayEffect( "sparks/spark", impactPos, normal );
+			GEntity_TouchFunc( sw, attacker, &tr );
+			return;
+		}
+
+		// Case 3: Usable control panel / switch (func_usable)
+		if ( ValidUseTarget( sw ) && sw->e_UseFunc == useF_func_usable_use )
+		{
+			sw->aimDebounceTime = -1;
+			G_PlayEffect( "sparks/spark", impactPos, normal );
+			GEntity_UseFunc( sw, attacker, attacker );
+			return;
+		}
+	}
+}
+
 
 extern int killPlayerTimer;
 void G_ChangeMap (const char *mapname, const char *spawntarget, qboolean hub)
