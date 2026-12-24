@@ -10052,17 +10052,18 @@ void ForceThrow( gentity_t *self, qboolean pull, qboolean fake )
 			WP_ForcePowerStart( self, FP_PUSH, actualCost );
 		}
 	}
-	else
-	{//didn't push or pull anything?  don't penalize them too much
+		else
+	{//didn't push or pull anything? free utility cost
 		if ( pull )
 		{
-			WP_ForcePowerStart( self, FP_PULL, 5 );
+			WP_ForcePowerStart( self, FP_PULL, 0 );
 		}
 		else
 		{
-			WP_ForcePowerStart( self, FP_PUSH, 5 );
+			WP_ForcePowerStart( self, FP_PUSH, 0 );
 		}
 	}
+
 	if ( pull )
 	{
 		if ( self->NPC )
