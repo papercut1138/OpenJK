@@ -10117,12 +10117,13 @@ void ForceSpeed( gentity_t *self, int duration )
 	{
 		return;
 	}
-	if (self->client->ps.forceAllowDeactivateTime < level.time &&
-		(self->client->ps.forcePowersActive & (1 << FP_SPEED)) )
+	if ( (self->client->ps.forcePowersActive & (1 << FP_SPEED)) &&
+		(!self->s.number || self->client->ps.forceAllowDeactivateTime < level.time) )
 	{//stop using it
 		WP_ForcePowerStop( self, FP_SPEED );
 		return;
 	}
+
 	if ( !WP_ForcePowerUsable( self, FP_SPEED, 0 ) )
 	{
 		return;
