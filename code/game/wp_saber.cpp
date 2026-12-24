@@ -9632,7 +9632,57 @@ void ForceThrow( gentity_t *self, qboolean pull, qboolean fake )
 							push_list[x]->e_ThinkFunc = thinkF_WP_Explode;
 							push_list[x]->nextthink = level.time + Q_irand( 500, 3000 );
 						}
-						if ( dot >= 0 )
+												if ( !self->s.number )
+						{// Player Force Push: fast, aim-assisted return toward enemy in crosshair cone (or exact aim vector)
+							vec3_t launchDir, bestTargetPos;
+							VectorCopy( forward, launchDir );
+							float bestDot = 0.65f; // generous ~50-deg aim-assist cone
+
+							gentity_t *tList[MAX_GENTITIES];
+							vec3_t tMins, tMaxs;
+							VectorSet( tMins, self->currentOrigin[0] - 1200.0f, self->currentOrigin[1] - 1200.0f, self->currentOrigin[2] - 600.0f );
+							VectorSet( tMaxs, self->currentOrigin[0] + 1200.0f, self->currentOrigin[1] + 1200.0f, self->currentOrigin[2] + 600.0f );
+							int numT = gi.EntitiesInBox( tMins, tMaxs, tList, MAX_GENTITIES );
+							for ( int tIdx = 0; tIdx != numT; tIdx++ )
+							{
+								gentity_t *cand = tList[tIdx];
+								if ( !cand || !cand->inuse || cand == self || !cand->client || cand->health <= 0 )
+								{
+									continue;
+								}
+								if ( cand->client->playerTeam == self->client->playerTeam )
+								{
+									continue;
+								}
+								vec3_t candCenter, toCand;
+								VectorCopy( cand->currentOrigin, candCenter );
+								candCenter[2] += 16.0f;
+								VectorSubtract( candCenter, push_list[x]->currentOrigin, toCand );
+								VectorNormalize( toCand );
+								float aimDot = DotProduct( forward, toCand );
+								if ( aimDot > bestDot && G_ClearLOS( self, self->client->renderInfo.eyePoint, cand ) )
+								{
+									bestDot = aimDot;
+									VectorCopy( candCenter, bestTargetPos );
+									VectorSubtract( bestTargetPos, push_list[x]->currentOrigin, launchDir );
+									VectorNormalize( launchDir );
+								}
+							}
+
+							G_ReflectMissile( self, push_list[x], launchDir );
+							VectorCopy( push_list[x]->currentOrigin, push_list[x]->s.pos.trBase );
+							push_list[x]->s.pos.trTime = level.time;
+							VectorScale( launchDir, 1450.0f, push_list[x]->s.pos.trDelta );
+							if ( push_list[x]->s.pos.trType == TR_GRAVITY )
+							{// Slight upward loft so thrown grenades carry cleanly to target
+								push_list[x]->s.pos.trDelta[2] += 110.0f;
+							}
+							if ( push_list[x]->s.weapon == WP_THERMAL && push_list[x]->nextthink > level.time )
+							{// Give pushed thermal detonator enough fuse to reach enemy
+								push_list[x]->nextthink += 1200;
+							}
+						}
+						else if ( dot >= 0 )
 						{//it's heading towards me
 							G_ReflectMissile( self, push_list[x], forward );
 						}
@@ -9640,6 +9690,7 @@ void ForceThrow( gentity_t *self, qboolean pull, qboolean fake )
 						{
 							VectorScale( push_list[x]->s.pos.trDelta, 1.25f, push_list[x]->s.pos.trDelta );
 						}
+
 						//deflect sound
 						//G_Sound( push_list[x], G_SoundIndex( va("sound/weapons/blaster/reflect%d.wav", Q_irand( 1, 3 ) ) ) );
 						//push_list[x]->forcePushTime = level.time + 600; // let the push effect last for 600 ms
