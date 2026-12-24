@@ -252,7 +252,13 @@ void SP_func_usable( gentity_t *self )
 		self->s.eFlags |= EF_ANIM_ONCE;
 	}
 
-	self->e_UseFunc = useF_func_usable_use;
+		self->e_UseFunc = useF_func_usable_use;
+
+	if ( !self->health && ( (self->svFlags & SVF_PLAYER_USABLE) || (self->spawnflags & 64) ) )
+	{
+		self->health = 1;
+		self->damage = 1;
+	}
 
 	if ( self->health )
 	{
@@ -260,6 +266,7 @@ void SP_func_usable( gentity_t *self )
 		self->e_DieFunc = dieF_func_usable_die;
 		self->e_PainFunc = painF_func_usable_pain;
 	}
+
 
 	if ( self->endFrame > 0 )
 	{
