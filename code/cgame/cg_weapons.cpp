@@ -449,7 +449,7 @@ void CG_RegisterWeapon( int weaponNum ) {
 		theFxScheduler.RegisterEffect( "repeater/alt_projectile" );
 		theFxScheduler.RegisterEffect( "repeater/wall_impact" );
 //		theFxScheduler.RegisterEffect( "repeater/alt_wall_impact2" );
-//		theFxScheduler.RegisterEffect( "repeater/flesh_impact" );
+		theFxScheduler.RegisterEffect( "repeater/flesh_impact" );
 		theFxScheduler.RegisterEffect( "repeater/concussion" );
 		break;
 
