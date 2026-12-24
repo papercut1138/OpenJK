@@ -1700,10 +1700,18 @@ void Touch_Button(gentity_t *ent, gentity_t *other, trace_t *trace ) {
 		return;
 	}
 
+	// Touching/pressing manually resets a shot-fried button
+	if ( ent->damage == 1 && !ent->takedamage )
+	{
+		ent->takedamage = qtrue;
+		ent->health = 1;
+	}
+
 	if ( ent->moverState == MOVER_POS1 ) {
 		Use_BinaryMover( ent, other, other );
 	}
 }
+
 
 
 /*QUAKED func_button (0 .5 .8) ? x x x x x x PLAYER_USE INACTIVE
