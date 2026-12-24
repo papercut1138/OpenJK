@@ -4553,41 +4553,84 @@ extern void RunEmplacedWeapon( gentity_t *ent, usercmd_t **ucmd );
 				self->NPC->timeOfDeath = level.time + 10000;
 			}
 		}
-		else if ( meansOfDeath == MOD_SNIPER )
+				else if ( meansOfDeath == MOD_SNIPER )
 		{
-			gentity_t	*tent;
-			vec3_t		spot;
+			qboolean limbOnlySniper = qfalse;
+			int sniperLimbLoc = hitLoc;
 
-			VectorCopy( self->currentOrigin, spot );
-
-			self->flags |= FL_DISINTEGRATED;
-			self->svFlags |= SVF_BROADCAST;
-			tent = G_TempEntity( spot, EV_DISINTEGRATION );
-			tent->s.eventParm = PW_DISRUPTION;
-			tent->svFlags |= SVF_BROADCAST;
-			tent->owner = self;
-
-			G_AlertTeam( self, attacker, 512, 88 );
-
-			if ( self->playerModel >= 0 )
+			if ( sniperLimbLoc == HL_CHEST_RT || sniperLimbLoc == HL_BACK_RT )
 			{
-				// don't let 'em animate
-				gi.G2API_PauseBoneAnimIndex( &self->ghoul2[self->playerModel], self->rootBone, cg.time );
-				gi.G2API_PauseBoneAnimIndex( &self->ghoul2[self->playerModel], self->motionBone, cg.time );
-				gi.G2API_PauseBoneAnimIndex( &self->ghoul2[self->playerModel], self->lowerLumbarBone, cg.time );
-				anim = -1;
+				sniperLimbLoc = HL_ARM_RT;
+			}
+			else if ( sniperLimbLoc == HL_CHEST_LT || sniperLimbLoc == HL_BACK_LT )
+			{
+				sniperLimbLoc = HL_ARM_LT;
 			}
 
-			//not solid anymore
-			self->contents = 0;
-			self->maxs[2] = -8;
-
-			if ( self->NPC )
+			if ( self->s.number != 0 && G_StandardHumanoid( self ) &&
+				( sniperLimbLoc == HL_HEAD ||
+				  sniperLimbLoc == HL_ARM_RT || sniperLimbLoc == HL_ARM_LT ||
+				  sniperLimbLoc == HL_HAND_RT || sniperLimbLoc == HL_HAND_LT ||
+				  sniperLimbLoc == HL_LEG_RT || sniperLimbLoc == HL_LEG_LT ) )
 			{
-				//need to pad deathtime some to stick around long enough for death effect to play
-				self->NPC->timeOfDeath = level.time + 2000;
+				self->client->dismembered = false;
+				if ( G_DoDismemberment( self, self->pos1, meansOfDeath, damage, sniperLimbLoc, qtrue ) )
+				{
+					limbOnlySniper = qtrue;
+					for ( int lIdx = 0; lIdx owner == self && limbEnt->classname && !Q_stricmp( limbEnt->classname, "limb" ) )
+						{
+							limbEnt->flags |= FL_DISINTEGRATED;
+							limbEnt->svFlags |= SVF_BROADCAST;
+							gentity_t *limbTent = G_TempEntity( limbEnt->currentOrigin, EV_DISINTEGRATION );
+							limbTent->s.eventParm = PW_DISRUPTION;
+							limbTent->svFlags |= SVF_BROADCAST;
+							limbTent->owner = limbEnt;
+							limbEnt->e_ThinkFunc = thinkF_G_FreeEntity;
+							limbEnt->nextthink = level.time + 1500;
+						}
+					}
+					G_AlertTeam( self, attacker, 512, 88 );
+					G_AddEvent( self, Q_irand( EV_DEATH1, EV_DEATH3 ), self->health );
+				}
+			}
+
+			if ( !limbOnlySniper )
+			{
+				gentity_t	*tent;
+				vec3_t		spot;
+
+				VectorCopy( self->currentOrigin, spot );
+
+				self->flags |= FL_DISINTEGRATED;
+				self->svFlags |= SVF_BROADCAST;
+				tent = G_TempEntity( spot, EV_DISINTEGRATION );
+				tent->s.eventParm = PW_DISRUPTION;
+				tent->svFlags |= SVF_BROADCAST;
+				tent->owner = self;
+
+				G_AlertTeam( self, attacker, 512, 88 );
+
+				if ( self->playerModel >= 0 )
+				{
+					// don't let 'em animate
+					gi.G2API_PauseBoneAnimIndex( &self->ghoul2[self->playerModel], self->rootBone, cg.time );
+					gi.G2API_PauseBoneAnimIndex( &self->ghoul2[self->playerModel], self->motionBone, cg.time );
+					gi.G2API_PauseBoneAnimIndex( &self->ghoul2[self->playerModel], self->lowerLumbarBone, cg.time );
+					anim = -1;
+				}
+
+				//not solid anymore
+				self->contents = 0;
+				self->maxs[2] = -8;
+
+				if ( self->NPC )
+				{
+					//need to pad deathtime some to stick around long enough for death effect to play
+					self->NPC->timeOfDeath = level.time + 2000;
+				}
 			}
 		}
+
 		else
 		{
 			if ( hitLoc == HL_HEAD
