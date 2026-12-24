@@ -288,13 +288,18 @@ void WP_DisruptorAltFire( gentity_t *ent )
 						ent->client->ps.persistant[PERS_ACCURACY_HITS]++;
 					}
 
-					int hitLoc = G_GetHitLocFromTrace( &tr, MOD_DISRUPTOR );
+										int hitLoc = G_GetHitLocFromTrace( &tr, MOD_DISRUPTOR );
+					if ( hitLoc == HL_NONE && traceEnt && traceEnt->client )
+					{
+						hitLoc = G_GetHitLocation( traceEnt, tr.endpos );
+					}
 					if ( traceEnt && traceEnt->client && traceEnt->client->NPC_class == CLASS_GALAKMECH )
 					{//hehe
 						G_Damage( traceEnt, ent, ent, forwardVec, tr.endpos, 10, DAMAGE_NO_KNOCKBACK|DAMAGE_NO_HIT_LOC, fullCharge ? MOD_SNIPER : MOD_DISRUPTOR, hitLoc );
 						break;
 					}
-					G_Damage( traceEnt, ent, ent, forwardVec, tr.endpos, damage, DAMAGE_NO_KNOCKBACK|DAMAGE_NO_HIT_LOC, fullCharge ? MOD_SNIPER : MOD_DISRUPTOR, hitLoc );
+					G_Damage( traceEnt, ent, ent, forwardVec, tr.endpos, damage, 0, fullCharge ? MOD_SNIPER : MOD_DISRUPTOR, hitLoc );
+
 					if ( traceEnt->s.eType == ET_MOVER )
 					{//stop the traces on any mover
 						break;
