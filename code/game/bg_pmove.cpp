@@ -14436,12 +14436,15 @@ void PM_AdjustAttackStates( pmove_t *pm )
 		}
 	}
 
-		// disruptor alt-fire should toggle the zoom mode, but only bother doing this for the player?
+			// disruptor alt-fire should toggle the zoom mode, but only bother doing this for the player?
 	if ( pm->ps->weapon == WP_DISRUPTOR && pm->gent && (pm->gent->s.number<MAX_CLIENTS||G_ControlledByPlayer(pm->gent)) && pm->ps->weaponstate != WEAPON_DROPPING )
 	{
-		// Allow toggling zoom even while moving/walking
-		if ( !(pm->ps->eFlags & EF_ALT_FIRING) && (pm->cmd.buttons & BUTTON_ALT_ATTACK) )
+		// we are not alt-firing yet, but the alt-attack button was just pressed and
+		//	we either are ducking ( in which case we don't care if they are moving )...or they are not ducking...and also not moving right/forward.
+		if ( !(pm->ps->eFlags & EF_ALT_FIRING) && (pm->cmd.buttons & BUTTON_ALT_ATTACK)
+				&& ( pm->cmd.upmove < 0 || ( !pm->cmd.forwardmove && !pm->cmd.rightmove )))
 		{
+
 
 			// We just pressed the alt-fire key
 			if ( cg.zoomMode == 0 || cg.zoomMode == 3 )
