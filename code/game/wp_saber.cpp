@@ -13528,9 +13528,14 @@ static void WP_ForcePowerRun( gentity_t *self, forcePowers_t forcePower, usercmd
 			}
 		}
 		break;
-	case FP_SPEED:
+		case FP_SPEED:
+		if ( !self->s.number )
+		{// Keep Force Speed toggled on indefinitely until pressed again
+			self->client->ps.forcePowerDuration[FP_SPEED] = level.time + 500;
+		}
 		speed = forceSpeedValue[self->client->ps.forcePowerLevel[FP_SPEED]];
 		if ( !self->s.number )
+
 		{//player using force speed
 			if ( !(self->client->ps.forcePowersActive&(1<<FP_RAGE))
 				|| self->client->ps.forcePowerLevel[FP_SPEED] >= self->client->ps.forcePowerLevel[FP_RAGE] )
