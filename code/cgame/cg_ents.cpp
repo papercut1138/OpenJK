@@ -730,11 +730,41 @@ const weaponData_t  *wData = NULL;
 Ghoul2 Insert End
 */
 
-	if ( cent->gent && cent->gent->forcePushTime > cg.time )
+		if ( cent->gent && cent->gent->forcePushTime > cg.time )
 	{//FIXME: if I'm a rather large model, this will look kind of stupid...
 		CG_ForcePushBlur( cent->lerpOrigin );
 	}
-	CG_AddRefEntWithTransportEffect( cent, &ent );
+	if ( cent->gent && ( cent->gent->flags & FL_DISINTEGRATED ) )
+	{
+		if ( !cent->miscTime )
+		{
+			cent->miscTime = cg.time;
+		}
+		float disintElapsed = (float)( cg.time - cent->miscTime );
+		if ( disintElapsed < 1500.0f )
+		{
+			refEntity_t disintEnt = ent;
+			disintEnt.customShader = cgi_R_RegisterShader( "gfx/effects/burn" );
+			disintEnt.shaderTime = cent->miscTime * 0.001f;
+			disintEnt.renderfx |= ( RF_RGB_TINT | RF_ALPHA_FADE );
+			float frac = 1.0f - ( disintElapsed / 1500.0f );
+			if ( frac < 0.0f ) frac = 0.0f;
+			disintEnt.shaderRGBA[0] = 255;
+			disintEnt.shaderRGBA[1] = (byte)( 200.0f * frac );
+			disintEnt.shaderRGBA[2] = 0;
+			disintEnt.shaderRGBA[3] = (byte)( 255.0f * frac );
+			cgi_R_AddRefEntityToScene( &disintEnt );
+		}
+		else
+		{
+			return;
+		}
+	}
+	else
+	{
+		CG_AddRefEntWithTransportEffect( cent, &ent );
+	}
+
 
 	if ( cent->gent->health <= 0
 		&& cent->gent->s.weapon == WP_EMPLACED_GUN
