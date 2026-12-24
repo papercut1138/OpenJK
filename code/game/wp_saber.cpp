@@ -196,9 +196,10 @@ int forcePowerNeeded[NUM_FORCE_POWERS] =
 {
 	0,//FP_HEAL,//instant
 	10,//FP_LEVITATION,//hold/duration
-	50,//FP_SPEED,//duration
-	15,//FP_PUSH,//hold/duration
-	15,//FP_PULL,//hold/duration
+		65,//FP_SPEED,//duration (higher upfront toggle cost)
+	0,//FP_PUSH,//hold/duration (free utility)
+	0,//FP_PULL,//hold/duration (free utility)
+
 	20,//FP_TELEPATHY,//instant
 	1,//FP_GRIP,//hold/duration - FIXME: 30?
 	1,//FP_LIGHTNING,//hold/duration
