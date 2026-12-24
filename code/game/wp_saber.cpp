@@ -10553,20 +10553,12 @@ void ForceTelepathy( gentity_t *self )
 		NPC_SetAnim( self, SETANIM_TORSO, BOTH_MINDTRICK1, SETANIM_FLAG_OVERRIDE|SETANIM_FLAG_RESTART|SETANIM_FLAG_HOLD );
 		//FIXME: build-up or delay this until in proper part of anim
 	}
-		else
-	{//didn't push or pull anything? free utility cost
-		if ( pull )
-		{
-			WP_ForcePowerStart( self, FP_PULL, 0 );
-		}
-		else
-		{
-			WP_ForcePowerStart( self, FP_PUSH, 0 );
-		}
-	}
-
+			else
+	{//didn't mindtrick anything?  don't penalize them too much
+		WP_ForcePowerStart( self, FP_TELEPATHY, 1 );
 		NPC_SetAnim( self, SETANIM_TORSO, BOTH_MINDTRICK2, SETANIM_FLAG_OVERRIDE|SETANIM_FLAG_RESTART|SETANIM_FLAG_HOLD );
 	}
+
 	self->client->ps.saberMove = self->client->ps.saberBounceMove = LS_READY;//don't finish whatever saber anim you may have been in
 	self->client->ps.saberBlocked = BLOCKED_NONE;
 	self->client->ps.weaponTime = 1000;
