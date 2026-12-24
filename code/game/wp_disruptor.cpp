@@ -102,9 +102,27 @@ static void WP_DisruptorMainFire( gentity_t *ent )
 	tent->svFlags |= SVF_BROADCAST;
 	VectorCopy( muzzle, tent->s.origin2 );
 
-	if ( render_impact )
+		if ( render_impact )
 	{
+		// Check if Disruptor M1 beam impacted on or inside a shootable wall switch / button / console
+		{
+			vec3_t swMins, swMaxs;
+			gentity_t *swList[32];
+			VectorSet( swMins, tr.endpos[0] - 16.0f, tr.endpos[1] - 16.0f, tr.endpos[2] - 16.0f );
+			VectorSet( swMaxs, tr.endpos[0] + 16.0f, tr.endpos[1] + 16.0f, tr.endpos[2] + 16.0f );
+			int numSw = gi.EntitiesInBox( swMins, swMaxs, swList, 32 );
+			for ( int sIdx = 0; sIdx != numSw; sIdx++ )
+			{
+				gentity_t *sw = swList[sIdx];
+				if ( sw && sw->inuse && sw->takedamage && sw->damage == 1 && sw->e_DieFunc == dieF_func_usable_die )
+				{
+					G_Damage( sw, ent, ent, forwardVec, tr.endpos, 10, 0, MOD_DISRUPTOR );
+				}
+			}
+		}
+
 		if ( tr.entityNum < ENTITYNUM_WORLD && traceEnt->takedamage )
+
 		{
 			// Create a simple impact type mark that doesn't last long in the world
 			G_PlayEffect( G_EffectIndex( "disruptor/flesh_impact" ), tr.endpos, tr.plane.normal );
