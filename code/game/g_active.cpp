@@ -4872,23 +4872,8 @@ extern cvar_t	*g_skippingcin;
 //			ucmd->angles[PITCH] = 0;
 //		}
 
-		if ( cg.zoomMode == 2 )
-		{
-			// Any kind of movement when the player is NOT ducked when the disruptor gun is zoomed will cause us to auto-magically un-zoom
-			if ( ( (ucmd->forwardmove||ucmd->rightmove)
-				   && ucmd->upmove >= 0 //crouching-moving is ok
-				   && !(ucmd->buttons&BUTTON_USE)/*leaning is ok*/
-				 )
-				 || ucmd->upmove > 0 //jumping not allowed
-			   )
-			{
-				// already zooming, so must be wanting to turn it off
-				G_Sound( ent, G_SoundIndex( "sound/weapons/disruptor/zoomend.wav" ));
-				cg.zoomMode = 0;
-				cg.zoomTime = cg.time;
-				cg.zoomLocked = qfalse;
-			}
-		}
+				// Allow walking, strafing, and moving freely while zoomed in with the Disruptor
+
 
 		if ( (player_locked
 				|| (ent->client->ps.eFlags&EF_FORCE_GRIPPED)
