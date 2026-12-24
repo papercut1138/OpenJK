@@ -188,8 +188,14 @@ void func_usable_pain(gentity_t *self, gentity_t *inflictor, gentity_t *attacker
 void func_usable_die(gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int damage, int mod,int dFlags,int hitLoc)
 {
 	self->takedamage = qfalse;
+	self->health = 0;
+	vec3_t sparkOrg, sparkDir = { 0.0f, 0.0f, 1.0f };
+	VectorAdd( self->absmin, self->absmax, sparkOrg );
+	VectorScale( sparkOrg, 0.5f, sparkOrg );
+	G_PlayEffect( "sparks/spark", sparkOrg, sparkDir );
 	GEntity_UseFunc( self, inflictor, attacker );
 }
+
 
 /*QUAKED func_usable (0 .5 .8) ? STARTOFF AUTOANIMATE ANIM_ONCE ALWAYS_ON BLOCKCHECK NPC_USE PLAYER_USE INACTIVE
 START_OFF - the wall will not be there
