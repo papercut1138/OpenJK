@@ -9176,7 +9176,14 @@ void ForceThrow( gentity_t *self, qboolean pull, qboolean fake )
 			//see if they're in front of me
 			VectorSubtract( ent_org, center, dir );
 			VectorNormalize( dir );
-			if ( cone < 1.0f )
+						if ( ent->s.eType == ET_MISSILE && !pull && !self->s.number )
+			{// Level-independent wide forward arc (~75 deg, dot >= 0.25) for grenades/missiles; ignores anything behind you
+				if ( (dot1 = DotProduct( dir, forward )) < 0.25f )
+				{
+					continue;
+				}
+			}
+			else if ( cone < 1.0f )
 			{//must be within the forward cone
 				if ( ent->client && !pull
 					&& ent->client->ps.forceGripEntityNum == self->s.number
@@ -9192,8 +9199,8 @@ void ForceThrow( gentity_t *self, qboolean pull, qboolean fake )
 					if ( (dot1 = DotProduct( dir, forward )) < cone-0.3f )
 						continue;
 				}
-				else if ( ent->s.eType == ET_MISSILE )//&& ent->s.eType != ET_ITEM && ent->e_ThinkFunc != thinkF_G_RunObject )
-				{//missiles are easier to force-push, never require direct trace (FIXME: maybe also items and general physics objects)
+				else if ( ent->s.eType == ET_MISSILE )
+				{//missiles are easier to force-push, never require direct trace
 					if ( (dot1 = DotProduct( dir, forward )) < cone-0.3f )
 						continue;
 				}
@@ -9203,19 +9210,24 @@ void ForceThrow( gentity_t *self, qboolean pull, qboolean fake )
 				}
 			}
 			else if ( ent->s.eType == ET_MISSILE )
-			{//a missile and we're at force level 1... just use a small cone, but not ridiculously small
+			{//a missile and we're at force level 1
 				if ( (dot1 = DotProduct( dir, forward )) < 0.75f )
 				{
 					continue;
 				}
-			}//else is an NPC or brush entity that our forward trace would have to hit
+			}
 
 			dist = VectorLength( v );
 
 			//Now check and see if we can actually deflect it
-			//method1
-			//if within a certain range, deflect it
-			if ( ent->s.eType == ET_MISSILE && cone >= 1.0f )
+			if ( ent->s.eType == ET_MISSILE && !pull && !self->s.number )
+			{// Consistent 450-unit forward catch radius for grenades/missiles regardless of Force Push level
+				if ( dist >= 450.0f )
+				{
+					continue;
+				}
+			}
+			else if ( ent->s.eType == ET_MISSILE && cone >= 1.0f )
 			{//smaller radius on missile checks at force push 1
 				if ( dist >= 192 )
 				{
@@ -9226,6 +9238,7 @@ void ForceThrow( gentity_t *self, qboolean pull, qboolean fake )
 			{
 				continue;
 			}
+
 
 			//in PVS?
 			if ( !ent->bmodel && !gi.inPVS( ent_org, self->client->renderInfo.eyePoint ) )
