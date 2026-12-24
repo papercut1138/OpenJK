@@ -102,7 +102,14 @@ void func_usable_use( gentity_t *self, gentity_t *other, gentity_t *activator )
 				return;
 			}
 		}
+		// Manual override resets a shot-fried panel so it can be shot once more
+		if ( self->damage == 1 && !self->takedamage )
+		{
+			self->takedamage = qtrue;
+			self->health = 1;
+		}
 	}
+
 
 	G_ActivateBehavior( self, BSET_USE );
 	if ( self->s.eFlags & EF_SHADER_ANIM )
