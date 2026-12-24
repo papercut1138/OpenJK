@@ -540,9 +540,18 @@ void SP_trigger_once( gentity_t *ent )
 
 	ent->delay *= 1000;//1 = 1 msec, 1000 = 1 sec
 
-	InitTrigger( ent );
+		InitTrigger( ent );
+	if ( (ent->spawnflags & 4) && !(ent->spawnflags & 16) )
+	{//USE_BUTTON one-time switch: allow shooting to activate
+		ent->contents |= CONTENTS_SHOTCLIP;
+		ent->health = 1;
+		ent->damage = 1;
+		ent->takedamage = qtrue;
+		ent->e_DieFunc = dieF_func_usable_die;
+	}
 	gi.linkentity (ent);
 }
+
 
 
 /*QUAKED trigger_bidirectional (.1 .5 .1) ? PLAYER_ONLY x x x x x x INACTIVE
