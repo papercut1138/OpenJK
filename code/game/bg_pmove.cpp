@@ -3892,19 +3892,18 @@ static qboolean PM_TryRoll( void )
 		{
 			clipmask |= (CONTENTS_MONSTERCLIP|CONTENTS_BOTCLIP);
 		}
-		else
-		{
-			if ( pm->gent && pm->gent->enemy && pm->gent->enemy->health > 0 )
-			{//player can always roll in combat
-				roll = qtrue;
-			}
 			else
-			{
-				clipmask |= CONTENTS_PLAYERCLIP;
-			}
-		}
-		if ( !roll )
+	{//default to forward roll (e.g. crouch-landing with no movement keys held)
+		anim = BOTH_ROLL_F;
+		VectorMA( pm->ps->origin, rollDist, fwd, traceto );
+	}
+	if ( anim != -1 )
+	{
+		qboolean roll = qfalse;
+		int		clipmask = CONTENTS_SOLID;
+		if ( pm->ps->clientNum && !PM_ControlledByPlayer() )
 		{
+			clipmask |= (CONTENTS_MONSTERCLIP|CONTENTS_BOTCLIP);
 			pm->trace( &trace, pm->ps->origin, mins, maxs, traceto, pm->ps->clientNum, clipmask, (EG2_Collision)0, 0 );
 			if ( trace.fraction >= 1.0f )
 			{//okay, clear, check for a bottomless drop
@@ -3919,29 +3918,16 @@ static qboolean PM_TryRoll( void )
 			}
 			else
 			{//hit an architectural obstruction
-				if ( pm->ps->clientNum )
-				{//NPCs don't care about rolling into walls, just off ledges
-					if ( !(trace.contents&CONTENTS_BOTCLIP) )
-					{
-						roll = qtrue;
-					}
-				}
-				else if ( G_EntIsDoor( trace.entityNum ) )
-				{//okay to roll into a door
-					if ( G_EntIsUnlockedDoor( trace.entityNum ) )
-					{//if it's an auto-door
-						roll = qtrue;
-					}
-				}
-				else
-				{//check other conditions
-					gentity_t *traceEnt = &g_entities[trace.entityNum];
-					if ( traceEnt && (traceEnt->svFlags&SVF_GLASS_BRUSH) )
-					{//okay to roll through glass
-						roll = qtrue;
-					}
+				//NPCs don't care about rolling into walls, just off ledges
+				if ( !(trace.contents&CONTENTS_BOTCLIP) )
+				{
+					roll = qtrue;
 				}
 			}
+		}
+		else
+		{//player can always roll anywhere on ground
+			roll = qtrue;
 		}
 		if ( roll )
 		{
@@ -3951,6 +3937,7 @@ static qboolean PM_TryRoll( void )
 	}
 	return qfalse;
 }
+
 
 extern void CG_LandingEffect( vec3_t origin, vec3_t normal, int material );
 static void PM_CrashLandEffect( void )
