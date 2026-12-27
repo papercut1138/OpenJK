@@ -3881,18 +3881,7 @@ static qboolean PM_TryRoll( void )
 		anim = BOTH_ROLL_L;
 		VectorMA( pm->ps->origin, -rollDist, right, traceto );
 	}
-	else
-	{//???
-	}
-	if ( anim != -1 )
-	{
-		qboolean roll = qfalse;
-		int		clipmask = CONTENTS_SOLID;
-		if ( pm->ps->clientNum )
-		{
-			clipmask |= (CONTENTS_MONSTERCLIP|CONTENTS_BOTCLIP);
-		}
-			else
+		else
 	{//default to forward roll (e.g. crouch-landing with no movement keys held)
 		anim = BOTH_ROLL_F;
 		VectorMA( pm->ps->origin, rollDist, fwd, traceto );
@@ -3937,6 +3926,7 @@ static qboolean PM_TryRoll( void )
 	}
 	return qfalse;
 }
+
 
 
 extern void CG_LandingEffect( vec3_t origin, vec3_t normal, int material );
